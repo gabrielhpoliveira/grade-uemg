@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade de Engenharia de Computação, UEMG Divinópolis</title>
+<meta name="description" content="Marque as matérias que você já fez e veja quais pode cursar, o que está travado e o que cada uma libera.">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121716" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="titulo">
+    <h1>Engenharia de Computação</h1>
+    <p>UEMG Divinópolis</p>
+  </div>
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button role="tab" id="t-grade" aria-controls="grade" data-aba="grade">Grade</button>
+    <button role="tab" id="t-plano" aria-controls="plano" data-aba="plano">Próximo semestre</button>
+    <button role="tab" id="t-horario" aria-controls="horario" data-aba="horario">Horário</button>
+  </nav>
+  <button class="btn" id="compartilhar">Copiar meu link</button>
+</header>
+<noscript><p class="aviso">Este site precisa de JavaScript para calcular a sua grade.</p></noscript>
+<section id="resumo" class="resumo" aria-label="Seu progresso"></section>
+<main>
+  <section id="grade" role="tabpanel" aria-labelledby="t-grade"></section>
+  <section id="plano" role="tabpanel" aria-labelledby="t-plano" hidden></section>
+  <section id="horario" role="tabpanel" aria-labelledby="t-horario" hidden></section>
+</main>
+<footer id="rodape"></footer>
+<aside id="detalhe" class="detalhe" aria-label="Detalhes da matéria" hidden></aside>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
