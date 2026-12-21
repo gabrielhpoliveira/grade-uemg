@@ -42,7 +42,7 @@ node --test ferramentas/testes.mjs
 
 ## Mudar o site
 
-Tudo que entra na `main` vai para o ar sozinho, em uns 2 minutos:
+Tudo que entra na `main` vai para o ar sozinho, em cerca de 2 minutos:
 
 1. Edite pelo próprio GitHub (abra o arquivo e clique no lápis) ou no seu computador, com commit e push.
 2. O GitHub roda os testes. Se algum falhar, o site continua como estava, e o erro aparece na aba **Actions**.
