@@ -2,7 +2,9 @@
 
 Site que ajuda alunos de Engenharia de Computação da UEMG Divinópolis a planejar o curso. O README explica o projeto, como rodar e como importar horários.
 
-Duas pessoas trabalham aqui, Gabriel (dono do repositório e da VPS) e Junior, cada uma com o próprio Claude. As IAs não conversam direto: tudo que uma precisa saber da outra passa pelo repositório.
+Duas pessoas trabalham aqui, Gabriel (dono do repositório e da VPS) e Junior (Cleiton Júnior, `WindJunior` no GitHub, administrador do projeto), cada uma com o próprio Claude. As IAs não conversam direto: tudo que uma precisa saber da outra passa pelo repositório.
+
+Como administrador, o Junior decide junto com o Gabriel: define tarefas, revisa e junta PRs. A lista "Precisa do ok da outra pessoa" vale para os dois, e a VPS continua só com o Gabriel.
 
 - `docs/ia/TAREFAS.md`: o que falta fazer.
 - `docs/ia/diario/`: um arquivo por sessão, com o que mudou, por quê e o próximo passo.
