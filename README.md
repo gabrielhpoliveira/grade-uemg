@@ -26,6 +26,7 @@ Não tem login. O progresso fica salvo no navegador, e um link leva ele para out
 | `site/` | O site, pronto para publicar |
 | `site/dados/` | Currículo e horários em JSON |
 | `ferramentas/` | Importação dos dados, testes e publicação |
+| `vps/` | O que roda no servidor. Só o dono instala; mudar aqui não muda a VPS sozinho |
 
 ## Rodar no computador
 
@@ -39,12 +40,22 @@ Abra http://localhost:5178. Para rodar os testes:
 node --test ferramentas/testes.mjs
 ```
 
+## Mudar o site
+
+Tudo que entra na `main` vai para o ar sozinho, em uns 2 minutos:
+
+1. Edite pelo próprio GitHub (abra o arquivo e clique no lápis) ou no seu computador, com commit e push.
+2. O GitHub roda os testes. Se algum falhar, o site continua como estava, e o erro aparece na aba **Actions**.
+3. Se passarem, a VPS busca a versão nova. O commit que está no ar aparece em [versao.txt](https://grade.gabrielhpo.duckdns.org/versao.txt).
+
+Só o conteúdo de `site/` é publicado. Para voltar atrás, reverta o commit. Antes de editar no computador, rode `git pull`.
+
 ## Atualizar o horário do semestre
 
 1. Baixe os PDFs matutino e noturno na [página de horários da UEMG](https://www.uemg.br/ensino-divinopolis/horarios-de-aula) e guarde em `fontes/` (pasta que não vai para o Git).
 2. Instale a dependência com `pip install pymupdf` e rode `python ferramentas/importar_horario.py 2027/1 fontes/matutino.pdf fontes/noturno.pdf`.
 3. Compare com o PDF. Células mescladas podem vir erradas; corrija em `ferramentas/correcoes-2027-1.json`, usando o de 2026-2 como modelo, e rode de novo.
-4. Rode os testes e publique com `bash ferramentas/publicar.sh`.
+4. Rode os testes e publique (veja abaixo).
 
 Se o PPC mudar, edite a tabela em `ferramentas/gerar_curriculo.py` e rode o script. Ele confere se os créditos fecham com o total do PPC.
 

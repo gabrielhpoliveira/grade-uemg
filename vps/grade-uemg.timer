@@ -1,0 +1,7 @@
+[Unit]
+Description=Confere o GitHub a cada minuto (site da grade)
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+[Install]
+WantedBy=timers.target
