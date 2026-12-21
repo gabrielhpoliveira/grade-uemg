@@ -1,0 +1,20 @@
+[Unit]
+Description=Atualiza o site da grade a partir do GitHub
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=gradeuemg
+StateDirectory=grade-uemg
+ExecStart=/usr/local/lib/grade-uemg/atualizar.sh
+TimeoutStartSec=120
+MemoryMax=200M
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/grade-uemg
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=

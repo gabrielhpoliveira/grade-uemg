@@ -132,7 +132,7 @@ function focar(id) {
     if (!(up.has(i) && up.has(p)) && !(down.has(i) && down.has(p))) continue;
     const a = el(p).getBoundingClientRect(), b = el(i).getBoundingClientRect();
     const x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, m = x2 - 6;
-    ds += `<path d="M${x1} ${y1}H${m}V${y2}H${x2}"/>`;
+    ds += `<path d="M${x1} ${y1}H${m}V${y2}H${x2}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>`;
   }
   svg.innerHTML = ds;
 }

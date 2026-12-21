@@ -1,0 +1,27 @@
+# Todo push na main roda os testes. Se passarem, a versao vai para o ramo "publicado",
+# que a VPS confere a cada minuto. Se falharem, o site no ar continua como estava.
+name: Testar e publicar
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "publicar-${{ github.ref }}" }
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test ferramentas/testes.mjs
+      - run: for f in site/*.js; do node --check "$f"; done
+  publicar:
+    needs: testar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git push --force origin HEAD:refs/heads/publicado
