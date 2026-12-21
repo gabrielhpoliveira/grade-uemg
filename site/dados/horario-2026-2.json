@@ -1,0 +1,1826 @@
+{
+ "semestre": "2026/2",
+ "turmas": [
+  {
+   "disciplina": 9,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Luiz Elpídio de Melo Machado",
+   "aulas": [
+    [
+     1,
+     "7:00"
+    ],
+    [
+     1,
+     "7:50"
+    ],
+    [
+     1,
+     "8:40"
+    ],
+    [
+     1,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m2-9-1"
+  },
+  {
+   "disciplina": 12,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Alessandro Leonardo da Silva",
+   "aulas": [
+    [
+     1,
+     "10:35"
+    ],
+    [
+     1,
+     "11:25"
+    ],
+    [
+     2,
+     "7:00"
+    ],
+    [
+     2,
+     "7:50"
+    ],
+    [
+     2,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m2-12-2"
+  },
+  {
+   "disciplina": 7,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Marcel de Almeida Freitas",
+   "aulas": [
+    [
+     3,
+     "7:00"
+    ],
+    [
+     3,
+     "7:50"
+    ],
+    [
+     3,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m2-7-3"
+  },
+  {
+   "disciplina": 13,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Priscila Florentino de Melo Merenciano",
+   "aulas": [
+    [
+     4,
+     "7:00"
+    ],
+    [
+     4,
+     "7:50"
+    ],
+    [
+     4,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m2-13-4"
+  },
+  {
+   "disciplina": 8,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     5,
+     "7:00"
+    ],
+    [
+     5,
+     "7:50"
+    ],
+    [
+     5,
+     "8:40"
+    ],
+    [
+     5,
+     "9:45"
+    ],
+    [
+     5,
+     "10:35"
+    ],
+    [
+     5,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m2-8-5"
+  },
+  {
+   "disciplina": 14,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Maurício José de Faria",
+   "aulas": [
+    [
+     2,
+     "9:45"
+    ],
+    [
+     2,
+     "10:35"
+    ],
+    [
+     2,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m2-14-6"
+  },
+  {
+   "disciplina": 15,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Gustavo Helias Vaz da Silva",
+   "aulas": [
+    [
+     3,
+     "9:45"
+    ],
+    [
+     3,
+     "10:35"
+    ],
+    [
+     3,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m2-15-7"
+  },
+  {
+   "disciplina": 10,
+   "turno": "matutino",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Márcia Helena Ferreira",
+   "aulas": [
+    [
+     4,
+     "9:45"
+    ],
+    [
+     4,
+     "10:35"
+    ],
+    [
+     4,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m2-10-8"
+  },
+  {
+   "disciplina": 25,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Marcelo Robert Fonseca Gontijo",
+   "aulas": [
+    [
+     1,
+     "7:00"
+    ],
+    [
+     1,
+     "7:50"
+    ],
+    [
+     2,
+     "10:35"
+    ],
+    [
+     2,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m4-25-9"
+  },
+  {
+   "disciplina": 26,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Marcelo Robert Fonseca Gontijo",
+   "aulas": [
+    [
+     1,
+     "11:25"
+    ],
+    [
+     2,
+     "7:00"
+    ],
+    [
+     2,
+     "7:50"
+    ],
+    [
+     2,
+     "8:40"
+    ],
+    [
+     2,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m4-26-10"
+  },
+  {
+   "disciplina": 31,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     3,
+     "7:00"
+    ],
+    [
+     3,
+     "7:50"
+    ],
+    [
+     3,
+     "8:40"
+    ],
+    [
+     3,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m4-31-11"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Fernanda Rodrigues Macedo",
+   "aulas": [
+    [
+     4,
+     "7:00"
+    ],
+    [
+     4,
+     "7:50"
+    ],
+    [
+     4,
+     "8:40"
+    ]
+   ],
+   "titulo": "Administração de Banco de Dados",
+   "id": "2026-2-m4-OP-12"
+  },
+  {
+   "disciplina": 24,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     5,
+     "7:00"
+    ],
+    [
+     5,
+     "7:50"
+    ],
+    [
+     5,
+     "8:40"
+    ],
+    [
+     5,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m4-24-13"
+  },
+  {
+   "disciplina": 27,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Núbia Gabrieli Barbosa de Camargos",
+   "aulas": [
+    [
+     1,
+     "8:40"
+    ],
+    [
+     1,
+     "9:45"
+    ],
+    [
+     1,
+     "10:35"
+    ]
+   ],
+   "id": "2026-2-m4-27-14"
+  },
+  {
+   "disciplina": 28,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Patrícia Mascarenhas Dias",
+   "aulas": [
+    [
+     4,
+     "9:45"
+    ],
+    [
+     4,
+     "10:35"
+    ],
+    [
+     4,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m4-28-15"
+  },
+  {
+   "disciplina": 30,
+   "turno": "matutino",
+   "periodo": 4,
+   "sala": "507",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     3,
+     "10:35"
+    ],
+    [
+     3,
+     "11:25"
+    ],
+    [
+     5,
+     "10:35"
+    ],
+    [
+     5,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m4-30-16"
+  },
+  {
+   "disciplina": 39,
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     2,
+     "7:00"
+    ],
+    [
+     2,
+     "7:50"
+    ],
+    [
+     2,
+     "8:40"
+    ],
+    [
+     2,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m6-39-17"
+  },
+  {
+   "disciplina": 43,
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     3,
+     "7:00"
+    ],
+    [
+     3,
+     "7:50"
+    ],
+    [
+     3,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m6-43-18"
+  },
+  {
+   "disciplina": 44,
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     4,
+     "7:00"
+    ],
+    [
+     4,
+     "7:50"
+    ],
+    [
+     4,
+     "8:40"
+    ],
+    [
+     4,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m6-44-19"
+  },
+  {
+   "disciplina": 45,
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     5,
+     "7:00"
+    ],
+    [
+     5,
+     "7:50"
+    ],
+    [
+     5,
+     "8:40"
+    ],
+    [
+     5,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m6-45-20"
+  },
+  {
+   "disciplina": 40,
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Arismar Morais Gonçalves Júnior",
+   "aulas": [
+    [
+     1,
+     "7:50"
+    ],
+    [
+     1,
+     "8:40"
+    ],
+    [
+     1,
+     "9:45"
+    ],
+    [
+     1,
+     "10:35"
+    ]
+   ],
+   "id": "2026-2-m6-40-21"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     2,
+     "10:35"
+    ],
+    [
+     2,
+     "11:25"
+    ],
+    [
+     3,
+     "10:35"
+    ],
+    [
+     3,
+     "11:25"
+    ]
+   ],
+   "titulo": "Tópicos especiais: Desenvolvimento de jogos usando Godot",
+   "obs": "Parte das aulas só em datas específicas. Confira o PDF.",
+   "id": "2026-2-m6-OP-22"
+  },
+  {
+   "disciplina": 41,
+   "turno": "matutino",
+   "periodo": 6,
+   "sala": "520",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     4,
+     "10:35"
+    ],
+    [
+     4,
+     "11:25"
+    ],
+    [
+     5,
+     "10:35"
+    ],
+    [
+     5,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m6-41-23"
+  },
+  {
+   "disciplina": 56,
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     1,
+     "7:00"
+    ],
+    [
+     1,
+     "7:50"
+    ],
+    [
+     1,
+     "8:40"
+    ],
+    [
+     1,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m8-56-24"
+  },
+  {
+   "disciplina": 58,
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Ítallo Guilherme Machado",
+   "aulas": [
+    [
+     2,
+     "7:00"
+    ],
+    [
+     2,
+     "7:50"
+    ],
+    [
+     2,
+     "8:40"
+    ],
+    [
+     2,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m8-58-25"
+  },
+  {
+   "disciplina": 57,
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Fernanda Rodrigues Macedo",
+   "aulas": [
+    [
+     3,
+     "7:00"
+    ],
+    [
+     3,
+     "7:50"
+    ],
+    [
+     3,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m8-57-26"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     4,
+     "7:00"
+    ],
+    [
+     4,
+     "7:50"
+    ],
+    [
+     4,
+     "8:40"
+    ]
+   ],
+   "titulo": "Mineração e Análise de Dados",
+   "id": "2026-2-m8-OP-27"
+  },
+  {
+   "disciplina": 54,
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Flávio Márcio de Moraes e Silva",
+   "aulas": [
+    [
+     5,
+     "7:00"
+    ],
+    [
+     5,
+     "7:50"
+    ],
+    [
+     5,
+     "8:40"
+    ],
+    [
+     5,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m8-54-28"
+  },
+  {
+   "disciplina": 53,
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     3,
+     "9:45"
+    ],
+    [
+     4,
+     "9:45"
+    ],
+    [
+     4,
+     "10:35"
+    ],
+    [
+     4,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m8-53-29"
+  },
+  {
+   "disciplina": 59,
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     1,
+     "10:35"
+    ],
+    [
+     1,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m8-59-30"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "matutino",
+   "periodo": 8,
+   "sala": "524",
+   "professor": "Flávio Márcio de Moraes e Silva",
+   "aulas": [
+    [
+     2,
+     "10:35"
+    ],
+    [
+     5,
+     "10:35"
+    ],
+    [
+     5,
+     "11:25"
+    ]
+   ],
+   "titulo": "Projeto e Análise de Algoritmos",
+   "id": "2026-2-m8-OP-31"
+  },
+  {
+   "disciplina": 59,
+   "turno": "matutino",
+   "periodo": 10,
+   "sala": "525",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     1,
+     "7:00"
+    ],
+    [
+     1,
+     "7:50"
+    ],
+    [
+     1,
+     "8:40"
+    ],
+    [
+     1,
+     "9:45"
+    ],
+    [
+     1,
+     "10:35"
+    ],
+    [
+     1,
+     "11:25"
+    ],
+    [
+     4,
+     "9:45"
+    ],
+    [
+     4,
+     "10:35"
+    ],
+    [
+     4,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m10-59-32"
+  },
+  {
+   "disciplina": 70,
+   "turno": "matutino",
+   "periodo": 10,
+   "sala": "525",
+   "professor": "Ítallo Guilherme Machado",
+   "aulas": [
+    [
+     3,
+     "7:00"
+    ],
+    [
+     3,
+     "7:50"
+    ],
+    [
+     3,
+     "8:40"
+    ],
+    [
+     3,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-m10-70-33"
+  },
+  {
+   "disciplina": 68,
+   "turno": "matutino",
+   "periodo": 10,
+   "sala": "525",
+   "professor": "Mateus Aquino Gonçalves",
+   "aulas": [
+    [
+     4,
+     "7:00"
+    ],
+    [
+     4,
+     "7:50"
+    ],
+    [
+     4,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m10-68-34"
+  },
+  {
+   "disciplina": 66,
+   "turno": "matutino",
+   "periodo": 10,
+   "sala": "525",
+   "professor": "Ane Caroline Melo Ferreira",
+   "aulas": [
+    [
+     5,
+     "7:00"
+    ],
+    [
+     5,
+     "7:50"
+    ],
+    [
+     5,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-m10-66-35"
+  },
+  {
+   "disciplina": 67,
+   "turno": "matutino",
+   "periodo": 10,
+   "sala": "525",
+   "professor": "Arismar Morais Gonçalves Júnior",
+   "aulas": [
+    [
+     2,
+     "8:40"
+    ],
+    [
+     2,
+     "9:45"
+    ],
+    [
+     2,
+     "10:35"
+    ],
+    [
+     2,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-m10-67-36"
+  },
+  {
+   "disciplina": 7,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Maria Antonieta Teixeira",
+   "aulas": [
+    [
+     1,
+     "18:30"
+    ],
+    [
+     1,
+     "19:20"
+    ],
+    [
+     3,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n2-7-37"
+  },
+  {
+   "disciplina": 15,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Gustavo Helias Vaz da Silva",
+   "aulas": [
+    [
+     2,
+     "18:30"
+    ],
+    [
+     2,
+     "19:20"
+    ],
+    [
+     3,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n2-15-38"
+  },
+  {
+   "disciplina": 10,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Márcia Helena Ferreira",
+   "aulas": [
+    [
+     3,
+     "18:30"
+    ],
+    [
+     3,
+     "19:20"
+    ],
+    [
+     3,
+     "20:25"
+    ]
+   ],
+   "id": "2026-2-n2-10-39"
+  },
+  {
+   "disciplina": 12,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Guilherme Osvaldo Dias",
+   "aulas": [
+    [
+     4,
+     "18:30"
+    ],
+    [
+     4,
+     "19:20"
+    ],
+    [
+     4,
+     "20:25"
+    ],
+    [
+     4,
+     "21:15"
+    ],
+    [
+     4,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n2-12-40"
+  },
+  {
+   "disciplina": 8,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     5,
+     "18:30"
+    ],
+    [
+     5,
+     "19:20"
+    ],
+    [
+     5,
+     "20:25"
+    ],
+    [
+     5,
+     "21:15"
+    ],
+    [
+     5,
+     "22:05"
+    ],
+    [
+     6,
+     "10:35"
+    ]
+   ],
+   "id": "2026-2-n2-8-41"
+  },
+  {
+   "disciplina": 9,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Luiz Elpídio de Melo Machado",
+   "aulas": [
+    [
+     6,
+     "7:00"
+    ],
+    [
+     6,
+     "7:50"
+    ],
+    [
+     6,
+     "8:40"
+    ],
+    [
+     6,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-n2-9-42"
+  },
+  {
+   "disciplina": 13,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Priscila Florentino de Melo Merenciano",
+   "aulas": [
+    [
+     1,
+     "20:25"
+    ],
+    [
+     1,
+     "21:15"
+    ],
+    [
+     1,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n2-13-43"
+  },
+  {
+   "disciplina": 14,
+   "turno": "noturno",
+   "periodo": 2,
+   "sala": "517",
+   "professor": "Levi Henrique Merenciano",
+   "aulas": [
+    [
+     2,
+     "20:25"
+    ],
+    [
+     2,
+     "21:15"
+    ],
+    [
+     2,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n2-14-44"
+  },
+  {
+   "disciplina": 25,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Marcelo Robert Fonseca Gontijo",
+   "aulas": [
+    [
+     1,
+     "18:30"
+    ],
+    [
+     1,
+     "19:20"
+    ],
+    [
+     1,
+     "20:25"
+    ],
+    [
+     2,
+     "18:30"
+    ]
+   ],
+   "id": "2026-2-n4-25-45"
+  },
+  {
+   "disciplina": 26,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Alessandro Leonardo da Silva",
+   "aulas": [
+    [
+     1,
+     "21:15"
+    ],
+    [
+     1,
+     "22:05"
+    ],
+    [
+     3,
+     "18:30"
+    ],
+    [
+     3,
+     "19:20"
+    ],
+    [
+     3,
+     "20:25"
+    ]
+   ],
+   "id": "2026-2-n4-26-46"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     3,
+     "22:05"
+    ],
+    [
+     4,
+     "18:30"
+    ],
+    [
+     4,
+     "19:20"
+    ]
+   ],
+   "titulo": "Gerência de Projetos de Software",
+   "id": "2026-2-n4-OP-47"
+  },
+  {
+   "disciplina": 24,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     3,
+     "21:15"
+    ],
+    [
+     6,
+     "7:00"
+    ],
+    [
+     6,
+     "7:50"
+    ],
+    [
+     6,
+     "8:40"
+    ]
+   ],
+   "id": "2026-2-n4-24-48"
+  },
+  {
+   "disciplina": 27,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Núbia Gabrieli Barbosa de Camargos",
+   "aulas": [
+    [
+     2,
+     "19:20"
+    ],
+    [
+     2,
+     "20:25"
+    ],
+    [
+     2,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n4-27-49"
+  },
+  {
+   "disciplina": 30,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     5,
+     "19:20"
+    ],
+    [
+     5,
+     "20:25"
+    ],
+    [
+     5,
+     "21:15"
+    ],
+    [
+     5,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n4-30-50"
+  },
+  {
+   "disciplina": 28,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Patrícia Mascarenhas Dias",
+   "aulas": [
+    [
+     4,
+     "20:25"
+    ],
+    [
+     4,
+     "21:15"
+    ],
+    [
+     4,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n4-28-51"
+  },
+  {
+   "disciplina": 31,
+   "turno": "noturno",
+   "periodo": 4,
+   "sala": "518",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     2,
+     "22:05"
+    ],
+    [
+     6,
+     "9:45"
+    ],
+    [
+     6,
+     "10:35"
+    ],
+    [
+     6,
+     "11:25"
+    ]
+   ],
+   "id": "2026-2-n4-31-52"
+  },
+  {
+   "disciplina": 40,
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Arismar Morais Gonçalves Júnior",
+   "aulas": [
+    [
+     1,
+     "18:30"
+    ],
+    [
+     1,
+     "19:20"
+    ],
+    [
+     1,
+     "20:25"
+    ],
+    [
+     1,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n6-40-53"
+  },
+  {
+   "disciplina": 39,
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     2,
+     "18:30"
+    ],
+    [
+     2,
+     "19:20"
+    ],
+    [
+     2,
+     "20:25"
+    ],
+    [
+     2,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n6-39-54"
+  },
+  {
+   "disciplina": 45,
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     3,
+     "18:30"
+    ],
+    [
+     3,
+     "19:20"
+    ],
+    [
+     4,
+     "18:30"
+    ],
+    [
+     4,
+     "19:20"
+    ]
+   ],
+   "id": "2026-2-n6-45-55"
+  },
+  {
+   "disciplina": 41,
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     4,
+     "20:25"
+    ],
+    [
+     4,
+     "21:15"
+    ],
+    [
+     4,
+     "22:05"
+    ],
+    [
+     5,
+     "18:30"
+    ]
+   ],
+   "id": "2026-2-n6-41-56"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     6,
+     "7:00"
+    ],
+    [
+     6,
+     "7:50"
+    ],
+    [
+     6,
+     "8:40"
+    ]
+   ],
+   "titulo": "Tópicos especiais: Desenvolvimento de jogos usando Godot",
+   "id": "2026-2-n6-OP-57"
+  },
+  {
+   "disciplina": 44,
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Hewerton Luis Pereira Santiago",
+   "aulas": [
+    [
+     5,
+     "19:20"
+    ],
+    [
+     5,
+     "20:25"
+    ],
+    [
+     5,
+     "21:15"
+    ],
+    [
+     5,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n6-44-58"
+  },
+  {
+   "disciplina": 43,
+   "turno": "noturno",
+   "periodo": 6,
+   "sala": "524",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     3,
+     "20:25"
+    ],
+    [
+     3,
+     "21:15"
+    ],
+    [
+     3,
+     "22:05"
+    ]
+   ],
+   "id": "2026-2-n6-43-59"
+  },
+  {
+   "disciplina": 56,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Marcos Alberto Saldanha",
+   "aulas": [
+    [
+     1,
+     "18:30"
+    ],
+    [
+     1,
+     "19:20"
+    ],
+    [
+     1,
+     "20:25"
+    ],
+    [
+     1,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n8-56-60"
+  },
+  {
+   "disciplina": 54,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Flávio Márcio de Moraes e Silva",
+   "aulas": [
+    [
+     2,
+     "18:30"
+    ],
+    [
+     2,
+     "19:20"
+    ],
+    [
+     2,
+     "20:25"
+    ],
+    [
+     2,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n8-54-61"
+  },
+  {
+   "disciplina": 58,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Ítallo Guilherme Machado",
+   "aulas": [
+    [
+     3,
+     "18:30"
+    ],
+    [
+     3,
+     "19:20"
+    ],
+    [
+     3,
+     "20:25"
+    ],
+    [
+     3,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n8-58-62"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     3,
+     "22:05"
+    ],
+    [
+     4,
+     "18:30"
+    ],
+    [
+     4,
+     "19:20"
+    ]
+   ],
+   "titulo": "Mineração e Análise de Dados",
+   "id": "2026-2-n8-OP-63"
+  },
+  {
+   "disciplina": 53,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Cristina Maria Valadares de Lima",
+   "aulas": [
+    [
+     4,
+     "20:25"
+    ],
+    [
+     4,
+     "21:15"
+    ],
+    [
+     4,
+     "22:05"
+    ],
+    [
+     5,
+     "18:30"
+    ]
+   ],
+   "id": "2026-2-n8-53-64"
+  },
+  {
+   "disciplina": 59,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     6,
+     "7:00"
+    ],
+    [
+     6,
+     "7:50"
+    ],
+    [
+     6,
+     "8:40"
+    ],
+    [
+     6,
+     "9:45"
+    ]
+   ],
+   "id": "2026-2-n8-59-65"
+  },
+  {
+   "disciplina": 57,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Fernanda Rodrigues Macedo",
+   "aulas": [
+    [
+     5,
+     "19:20"
+    ],
+    [
+     5,
+     "20:25"
+    ],
+    [
+     5,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n8-57-66"
+  },
+  {
+   "disciplina": 68,
+   "turno": "noturno",
+   "periodo": 10,
+   "sala": "225",
+   "professor": "Mateus Aquino Gonçalves",
+   "aulas": [
+    [
+     1,
+     "18:30"
+    ],
+    [
+     1,
+     "19:20"
+    ],
+    [
+     1,
+     "20:25"
+    ]
+   ],
+   "id": "2026-2-n10-68-67"
+  },
+  {
+   "disciplina": 67,
+   "turno": "noturno",
+   "periodo": 10,
+   "sala": "225",
+   "professor": "Arismar Morais Gonçalves Júnior",
+   "aulas": [
+    [
+     2,
+     "18:30"
+    ],
+    [
+     2,
+     "19:20"
+    ],
+    [
+     2,
+     "20:25"
+    ],
+    [
+     2,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n10-67-68"
+  },
+  {
+   "disciplina": "OP",
+   "turno": "noturno",
+   "periodo": 10,
+   "sala": "225",
+   "professor": "Fernanda Rodrigues Macedo",
+   "aulas": [
+    [
+     3,
+     "18:30"
+    ],
+    [
+     3,
+     "19:20"
+    ],
+    [
+     3,
+     "20:25"
+    ]
+   ],
+   "titulo": "Tema não informado",
+   "id": "2026-2-n10-OP-69"
+  },
+  {
+   "disciplina": 70,
+   "turno": "noturno",
+   "periodo": 10,
+   "sala": "225",
+   "professor": "Ítallo Guilherme Machado",
+   "aulas": [
+    [
+     4,
+     "18:30"
+    ],
+    [
+     4,
+     "19:20"
+    ],
+    [
+     4,
+     "20:25"
+    ],
+    [
+     4,
+     "21:15"
+    ]
+   ],
+   "id": "2026-2-n10-70-70"
+  },
+  {
+   "disciplina": 66,
+   "turno": "noturno",
+   "periodo": 10,
+   "sala": "225",
+   "professor": "Paulo José Silva",
+   "aulas": [
+    [
+     5,
+     "18:30"
+    ],
+    [
+     5,
+     "19:20"
+    ],
+    [
+     5,
+     "20:25"
+    ]
+   ],
+   "id": "2026-2-n10-66-71"
+  },
+  {
+   "disciplina": 59,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Flávio Márcio de Moraes e Silva",
+   "aulas": [
+    [
+     1,
+     "22:05"
+    ],
+    [
+     2,
+     "22:05"
+    ]
+   ],
+   "turma": "A",
+   "id": "2026-2-n8-59-72"
+  },
+  {
+   "disciplina": 59,
+   "turno": "noturno",
+   "periodo": 8,
+   "sala": "510",
+   "professor": "Willyan Michel Ferreira",
+   "aulas": [
+    [
+     1,
+     "22:05"
+    ],
+    [
+     2,
+     "22:05"
+    ]
+   ],
+   "turma": "B",
+   "id": "2026-2-n8-59-73"
+  }
+ ]
+}

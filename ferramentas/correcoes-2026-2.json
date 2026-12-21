@@ -1,0 +1,9 @@
+[
+ {"turno":"noturno","periodo":4,"dia":4,"hora":"22:05","texto":"Métodos Numéricos Computacionais\nPatrícia Mascarenhas Dias"},
+ {"turno":"noturno","periodo":4,"dia":5,"hora":"22:05","texto":"Programação Orientada de Objetos I\nCristina Maria Valadares de Lima"},
+ {"turno":"noturno","periodo":4,"dia":6,"hora":"11:25","texto":"Sistemas Digitais II\nMarcos Alberto Saldanha"},
+ {"turno":"noturno","periodo":8,"dia":1,"hora":"22:05","texto":"Estágio Supervisionado II (A) Flávio Márcio de Moraes e Silva"},
+ {"turno":"noturno","periodo":8,"dia":2,"hora":"22:05","texto":"Estágio Supervisionado II (A) Flávio Márcio de Moraes e Silva"},
+ {"turno":"noturno","periodo":8,"dia":1,"hora":"22:05","texto":"Estágio Supervisionado II (B) Willyan Michel Ferreira"},
+ {"turno":"noturno","periodo":8,"dia":2,"hora":"22:05","texto":"Estágio Supervisionado II (B) Willyan Michel Ferreira"}
+]

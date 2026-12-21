@@ -1,0 +1,13 @@
+
+grade.gabrielhpo.duckdns.org {
+    encode gzip
+    root * /srv/grade-uemg
+    file_server
+    header {
+        Cache-Control no-cache
+        Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        -Server
+    }
+}

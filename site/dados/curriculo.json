@@ -1,0 +1,990 @@
+{
+ "curso": "Engenharia de Computação",
+ "unidade": "UEMG Divinópolis",
+ "ppc": {
+  "titulo": "PPC 2019, com a alteração da Resolução COEPE/UEMG nº 293, de 16/03/2021",
+  "url": "https://www.uemg.br/component/phocadownload/category/2526-unidade-divinopolis?download=13440:ppc-eng-computacao-bacharelado-divinopolis-2019"
+ },
+ "horariosUrl": "https://www.uemg.br/ensino-divinopolis/horarios-de-aula",
+ "creditosMin": 8,
+ "creditosMax": 32,
+ "horasComplementares": 150,
+ "horasExtensao": 405,
+ "optativas": [
+  "Administração de Banco de Dados",
+  "Compatibilidade e Interferência Eletromagnética",
+  "Data Warehouse",
+  "Gerência de Projetos de Software",
+  "Gerenciamento de Redes de Computadores",
+  "Gestão da Qualidade de Software",
+  "Libras",
+  "Mineração de Dados",
+  "Otimização Computacional",
+  "Paradigmas de Programação",
+  "Projeto e Análise de Algoritmos",
+  "Redes de Alta Velocidade",
+  "Redes Neurais Artificiais",
+  "Sistemas de Tempo Real",
+  "Sistemas Embarcados",
+  "Técnicas Metaheurísticas para Otimização",
+  "Tópicos Avançados em Sistemas Operacionais",
+  "Tópicos Especiais em Engenharia de Computação"
+ ],
+ "disciplinas": [
+  {
+   "id": 1,
+   "nome": "Algoritmos e Estruturas de Dados I",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 4,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 1,
+   "curto": "AEDS I"
+  },
+  {
+   "id": 2,
+   "nome": "Cálculo I",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 4,
+   "pratica": 0,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 3,
+   "nome": "Geometria Analítica e Álgebra Linear",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 4,
+   "pratica": 0,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 1,
+   "curto": "Geometria Analítica"
+  },
+  {
+   "id": 4,
+   "nome": "Introdução a Engenharia de Computação e Ética Profissional",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 5,
+   "nome": "Metodologia Científica",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 6,
+   "nome": "Química",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 7,
+   "nome": "Sociologia",
+   "periodo": 1,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2,
+   "nota": "Está no 1º período no PPC, mas em 2/2026 foi dada na turma do 2º período."
+  },
+  {
+   "id": 8,
+   "nome": "Algoritmos e Estruturas de Dados II",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    1
+   ],
+   "abre": 2,
+   "curto": "AEDS II"
+  },
+  {
+   "id": 9,
+   "nome": "Cálculo II",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 4,
+   "pratica": 0,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    2
+   ],
+   "abre": 2
+  },
+  {
+   "id": 10,
+   "nome": "Desenho Técnico",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 11,
+   "nome": "Filosofia",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1,
+   "nota": "Está no 2º período no PPC, mas não apareceu no horário de 2/2026. Provavelmente trocou de lugar com Sociologia."
+  },
+  {
+   "id": 12,
+   "nome": "Física I",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 13,
+   "nome": "Inglês Instrumental",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 14,
+   "nome": "Leitura e Produção de Textos",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 15,
+   "nome": "Matemática Discreta",
+   "periodo": 2,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 16,
+   "nome": "Algoritmos e Estruturas de Dados III",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    8
+   ],
+   "abre": 1,
+   "curto": "AEDS III"
+  },
+  {
+   "id": 17,
+   "nome": "Cálculo III",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 4,
+   "pratica": 0,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    9
+   ],
+   "abre": 1
+  },
+  {
+   "id": 18,
+   "nome": "Eletiva I",
+   "periodo": 3,
+   "tipo": "EL",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Disciplina de outro curso de graduação, à sua escolha. Pode ser feita em qualquer semestre com vaga."
+  },
+  {
+   "id": 19,
+   "nome": "Física II",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    12
+   ],
+   "abre": 1
+  },
+  {
+   "id": 20,
+   "nome": "Fundamentos de Sistemas de Informação",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 21,
+   "nome": "Probabilidade e Estatística",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 22,
+   "nome": "Sequências e Séries",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    9
+   ],
+   "abre": 1,
+   "nota": "Quem fez a antiga Séries e Equações Diferenciais tem equivalência com esta."
+  },
+  {
+   "id": 23,
+   "nome": "Sistemas Digitais I",
+   "periodo": 3,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 24,
+   "nome": "Arquitetura de Computadores I",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    1
+   ],
+   "abre": 2,
+   "curto": "Arquitetura I"
+  },
+  {
+   "id": 25,
+   "nome": "Fundamentos de Mecânica dos Sólidos e Fluídos",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 4,
+   "pratica": 0,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    3,
+    19
+   ],
+   "abre": 2,
+   "curto": "Mecânica dos Sólidos"
+  },
+  {
+   "id": 26,
+   "nome": "Física III",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 2,
+   "curto": "Física III"
+  },
+  {
+   "id": 27,
+   "nome": "Equações Diferenciais",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    17
+   ],
+   "abre": 2,
+   "curto": "Eq. Diferenciais"
+  },
+  {
+   "id": 28,
+   "nome": "Métodos Numéricos Computacionais",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    1,
+    3
+   ],
+   "abre": 2
+  },
+  {
+   "id": 29,
+   "nome": "Optativa I",
+   "periodo": 4,
+   "tipo": "OP",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Escolha uma da lista de optativas do curso. Pode ser feita em qualquer semestre em que houver oferta."
+  },
+  {
+   "id": 30,
+   "nome": "Programação Orientada a Objetos I",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 4,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    1
+   ],
+   "abre": 2,
+   "curto": "POO I"
+  },
+  {
+   "id": 31,
+   "nome": "Sistemas Digitais II",
+   "periodo": 4,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    23
+   ],
+   "abre": 2
+  },
+  {
+   "id": 32,
+   "nome": "Arquitetura de Computadores II",
+   "periodo": 5,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    24
+   ],
+   "abre": 1
+  },
+  {
+   "id": 33,
+   "nome": "Banco de Dados",
+   "periodo": 5,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    30
+   ],
+   "abre": 1
+  },
+  {
+   "id": 34,
+   "nome": "Circuitos Elétrico-Eletrônicos I",
+   "periodo": 5,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    26
+   ],
+   "abre": 1,
+   "curto": "Circuitos I"
+  },
+  {
+   "id": 35,
+   "nome": "Eletiva II",
+   "periodo": 5,
+   "tipo": "EL",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Disciplina de outro curso de graduação, à sua escolha. Pode ser feita em qualquer semestre com vaga."
+  },
+  {
+   "id": 36,
+   "nome": "Programação Orientada a Objetos II",
+   "periodo": 5,
+   "tipo": "OBR",
+   "teorica": 1,
+   "pratica": 2,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    30
+   ],
+   "abre": 1,
+   "curto": "POO II"
+  },
+  {
+   "id": 37,
+   "nome": "Sistemas Operacionais",
+   "periodo": 5,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 1,
+   "curto": "Sist. Operacionais"
+  },
+  {
+   "id": 38,
+   "nome": "Pesquisa Operacional",
+   "periodo": 5,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    1,
+    3
+   ],
+   "abre": 1
+  },
+  {
+   "id": 39,
+   "nome": "Análise de Sinais e Sistemas",
+   "periodo": 6,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    22,
+    27
+   ],
+   "abre": 2,
+   "curto": "Sinais e Sistemas"
+  },
+  {
+   "id": 40,
+   "nome": "Circuitos Elétrico-Eletrônicos II",
+   "periodo": 6,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    34
+   ],
+   "abre": 2,
+   "curto": "Circuitos II"
+  },
+  {
+   "id": 41,
+   "nome": "Engenharia de Software I",
+   "periodo": 6,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    30
+   ],
+   "abre": 2,
+   "curto": "Eng. de Software I"
+  },
+  {
+   "id": 42,
+   "nome": "Optativa II",
+   "periodo": 6,
+   "tipo": "OP",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Escolha uma da lista de optativas do curso. Pode ser feita em qualquer semestre em que houver oferta."
+  },
+  {
+   "id": 43,
+   "nome": "Organização e Recuperação da Informação",
+   "periodo": 6,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 3,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    30
+   ],
+   "abre": 2
+  },
+  {
+   "id": 44,
+   "nome": "Redes de Computadores",
+   "periodo": 6,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 45,
+   "nome": "Sistemas Distribuídos",
+   "periodo": 6,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    36,
+    37
+   ],
+   "abre": 2
+  },
+  {
+   "id": 46,
+   "nome": "Compiladores I",
+   "periodo": 7,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 47,
+   "nome": "Sistemas de Automação",
+   "periodo": 7,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    40
+   ],
+   "abre": 1,
+   "curto": "Automação"
+  },
+  {
+   "id": 48,
+   "nome": "Engenharia de Software II",
+   "periodo": 7,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    41
+   ],
+   "abre": 1
+  },
+  {
+   "id": 49,
+   "nome": "Modelagem e Simulação",
+   "periodo": 7,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    39
+   ],
+   "abre": 1,
+   "curto": "Modelagem"
+  },
+  {
+   "id": 50,
+   "nome": "Optativa III",
+   "periodo": 7,
+   "tipo": "OP",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Escolha uma da lista de optativas do curso. Pode ser feita em qualquer semestre em que houver oferta."
+  },
+  {
+   "id": 51,
+   "nome": "Sistemas Inteligentes I",
+   "periodo": 7,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1,
+   "curto": "Sist. Inteligentes I"
+  },
+  {
+   "id": 52,
+   "nome": "Estágio Supervisionado I",
+   "periodo": 7,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 6,
+   "creditos": 6,
+   "horas": 90,
+   "pre": [],
+   "abre": 1,
+   "nota": "O PPC prevê o estágio do 7º ao 9º período. Os três são feitos em semestres diferentes e em pelo menos duas áreas."
+  },
+  {
+   "id": 53,
+   "nome": "Interface Homem-Máquina",
+   "periodo": 8,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 54,
+   "nome": "Compiladores II",
+   "periodo": 8,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    46
+   ],
+   "abre": 2
+  },
+  {
+   "id": 55,
+   "nome": "Optativa IV",
+   "periodo": 8,
+   "tipo": "OP",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Escolha uma da lista de optativas do curso. Pode ser feita em qualquer semestre em que houver oferta."
+  },
+  {
+   "id": 56,
+   "nome": "Controle e Servomecanismo",
+   "periodo": 8,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    49
+   ],
+   "abre": 2
+  },
+  {
+   "id": 57,
+   "nome": "Desenvolvimento Web",
+   "periodo": 8,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 3,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    1
+   ],
+   "abre": 2,
+   "curto": "Des. Web",
+   "nota": "Quem já fez como optativa tem equivalência, mas precisa repor a optativa."
+  },
+  {
+   "id": 58,
+   "nome": "Sistemas Inteligentes II",
+   "periodo": 8,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    51
+   ],
+   "abre": 2
+  },
+  {
+   "id": 59,
+   "nome": "Estágio Supervisionado II",
+   "periodo": 8,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 6,
+   "creditos": 6,
+   "horas": 90,
+   "pre": [],
+   "abre": 2,
+   "nota": "O PPC prevê o estágio do 7º ao 9º período. Os três são feitos em semestres diferentes e em pelo menos duas áreas."
+  },
+  {
+   "id": 60,
+   "nome": "Robótica",
+   "periodo": 9,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    25,
+    40
+   ],
+   "abre": 1
+  },
+  {
+   "id": 61,
+   "nome": "Metodologia Científica para Computação",
+   "periodo": 9,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1
+  },
+  {
+   "id": 62,
+   "nome": "Computação Gráfica",
+   "periodo": 9,
+   "tipo": "OBR",
+   "teorica": 1,
+   "pratica": 2,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    1,
+    3
+   ],
+   "abre": 1
+  },
+  {
+   "id": 63,
+   "nome": "Programação para Dispositivos Móveis",
+   "periodo": 9,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 3,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    57
+   ],
+   "abre": 1,
+   "nota": "Quem já fez como optativa tem equivalência, mas precisa repor a optativa."
+  },
+  {
+   "id": 64,
+   "nome": "Trabalho de Conclusão de Curso I",
+   "periodo": 9,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 1,
+   "curto": "TCC I"
+  },
+  {
+   "id": 65,
+   "nome": "Estágio Supervisionado III",
+   "periodo": 9,
+   "tipo": "OBR",
+   "teorica": 0,
+   "pratica": 6,
+   "creditos": 6,
+   "horas": 90,
+   "pre": [],
+   "abre": 1,
+   "nota": "O PPC prevê o estágio do 7º ao 9º período. Os três são feitos em semestres diferentes e em pelo menos duas áreas."
+  },
+  {
+   "id": 66,
+   "nome": "Administração e Empreendedorismo",
+   "periodo": 10,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 67,
+   "nome": "Microcontroladores, Microprocessadores e Aplicações",
+   "periodo": 10,
+   "tipo": "OBR",
+   "teorica": 2,
+   "pratica": 2,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [
+    47
+   ],
+   "abre": 2
+  },
+  {
+   "id": 68,
+   "nome": "Ambiente e Ciência dos Materiais",
+   "periodo": 10,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 69,
+   "nome": "Optativa V",
+   "periodo": 10,
+   "tipo": "OP",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [],
+   "nota": "Escolha uma da lista de optativas do curso. Pode ser feita em qualquer semestre em que houver oferta."
+  },
+  {
+   "id": 70,
+   "nome": "Sistemas Inteligentes III",
+   "periodo": 10,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 1,
+   "creditos": 4,
+   "horas": 60,
+   "pre": [],
+   "abre": 2
+  },
+  {
+   "id": 71,
+   "nome": "Trabalho de Conclusão de Curso II",
+   "periodo": 10,
+   "tipo": "OBR",
+   "teorica": 3,
+   "pratica": 0,
+   "creditos": 3,
+   "horas": 45,
+   "pre": [
+    64
+   ],
+   "abre": 2
+  }
+ ]
+}
