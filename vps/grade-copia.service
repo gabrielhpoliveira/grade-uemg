@@ -1,0 +1,19 @@
+[Unit]
+Description=Copia de seguranca das contas do site da grade
+[Service]
+Type=oneshot
+User=gradecontas
+StateDirectory=grade-contas
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/grade-uemg/contas.py copiar
+TimeoutStartSec=300
+MemoryMax=200M
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=

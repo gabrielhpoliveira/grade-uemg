@@ -65,6 +65,25 @@ O site não envia e-mail. Se alguém esquecer a senha, confirme que é a pessoa 
 ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py link EMAIL
 ```
 
+### Cópia de segurança
+
+Todo dia, às 4h30, a VPS guarda uma cópia do banco em `/var/lib/grade-contas/copias` e mantém as 14 últimas. Quem apaga a conta some delas em até 14 dias. As cópias não têm sessões nem links de senha.
+
+Se a VPS se perder, essas cópias vão junto. Por isso, baixe uma para o seu computador toda semana:
+
+```sh
+bash vps/baixar-copia.sh
+```
+
+Ela fica em `copias-grade-uemg`, na sua pasta de usuário. Tem nome e e-mail dos alunos: não envie para ninguém nem para o Git, e apague as antigas.
+
+Para voltar uma cópia (todos precisam entrar de novo, e o banco atual é guardado antes, como `antes-...db`; apague esse arquivo quando não precisar mais):
+
+```sh
+ssh promo-vps sudo -u gradecontas ls /var/lib/grade-contas/copias
+ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py restaurar /var/lib/grade-contas/copias/contas-AAAA-MM-DD.db
+```
+
 ## Atualizar o horário do semestre
 
 1. Baixe os PDFs matutino e noturno na [página de horários da UEMG](https://www.uemg.br/ensino-divinopolis/horarios-de-aula) e guarde em `fontes/` (pasta que não vai para o Git).

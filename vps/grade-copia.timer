@@ -1,0 +1,7 @@
+[Unit]
+Description=Copia diaria das contas do site da grade
+[Timer]
+OnCalendar=*-*-* 04:30
+Persistent=true
+[Install]
+WantedBy=timers.target

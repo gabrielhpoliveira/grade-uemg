@@ -92,4 +92,39 @@ class Contas(unittest.TestCase):
         with closing(contas.abrir()) as db: db.execute("UPDATE sessao SET vence=? WHERE conta=?", (int(time.time()) - 1, i))
         self.assertEqual(n("GET", "eu")[0], 401)
 
+class Copia(unittest.TestCase):
+    """Usa um banco proprio, para nao mexer no das outras provas."""
+    def setUp(self):
+        self.pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.antes = contas.BANCO, contas.COPIAS
+        contas.BANCO = os.path.join(self.pasta.name, "c.db"); contas.COPIAS = os.path.join(self.pasta.name, "copias")
+        contas.preparar(); contas.freio.t.clear()
+    def tearDown(self): contas.BANCO, contas.COPIAS = self.antes; self.pasta.cleanup()
+    def test_restaurar_traz_a_conta_de_volta(self):
+        n = Nav(); i = n.criar("volta@x.com")[1]["id"]; n("PUT", "dados", dict(conta=i, versao=0, dados={"feitas": [1, 2]}))
+        arq, total = contas.copiar(); self.assertEqual(total, 1)
+        n("POST", "apagar", dict(senha=SENHA)); Nav().criar("depois@x.com")
+        n1, antes = contas.restaurar(arq); self.assertEqual(n1, 1)
+        r = Nav()("POST", "entrar", dict(email="volta@x.com", senha=SENHA)); self.assertEqual((r[0], r[1]["dados"]), (200, {"feitas": [1, 2]}))
+        self.assertEqual(Nav()("POST", "entrar", dict(email="depois@x.com", senha=SENHA))[0], 403)
+        contas.restaurar(antes); self.assertEqual(Nav()("POST", "entrar", dict(email="depois@x.com", senha=SENHA))[0], 200)
+    def test_copia_nao_leva_sessao(self):
+        n = Nav(); n.criar("sessao@x.com"); arq = contas.copiar()[0]
+        self.assertEqual(n("GET", "eu")[0], 200)
+        contas.restaurar(arq); self.assertEqual(n("GET", "eu")[0], 401)
+        if os.name == "posix": self.assertEqual((os.stat(arq).st_mode & 0o777, os.stat(contas.COPIAS).st_mode & 0o777), (0o600, 0o700))
+    def test_guarda_so_as_ultimas(self):
+        for d in range(1, 18): contas.copiar(nome=f"2026-01-{d:02}")
+        f = sorted(os.listdir(contas.COPIAS)); self.assertEqual((len(f), f[0], f[-1]), (14, "contas-2026-01-04.db", "contas-2026-01-17.db"))
+    def test_copia_estragada_nao_troca_o_banco(self):
+        n = Nav(); n.criar("fica@x.com"); arq = contas.copiar()[0]; ruim = os.path.join(self.pasta.name, "ruim.db")
+        with open(arq, "rb") as f: b = f.read()
+        with open(ruim, "wb") as f: f.write(b[:5000])
+        for x in (ruim, os.path.join(self.pasta.name, "nada.db")):
+            with self.assertRaises(SystemExit): contas.restaurar(x)
+        self.assertEqual(n("GET", "eu")[0], 200)
+    def test_sem_banco_nao_cria_copia_vazia(self):
+        contas.BANCO = os.path.join(self.pasta.name, "sumiu.db")
+        with self.assertRaises(SystemExit): contas.copiar()
+        self.assertFalse(os.path.exists(contas.BANCO) or os.path.exists(contas.COPIAS))
+
 if __name__ == "__main__": unittest.main()
