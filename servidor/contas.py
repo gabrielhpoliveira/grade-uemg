@@ -4,6 +4,9 @@
   contas.py servir            atende em 127.0.0.1:8098 (o Caddy manda /api/ para ca)
   contas.py link EMAIL        gera um link de senha nova, que vale uma vez, por 48 horas
   contas.py total             quantas contas existem
+  contas.py copiar            guarda a copia do dia e apaga as mais antigas
+  contas.py conferir ARQUIVO  diz se uma copia esta inteira e quantas contas tem
+  contas.py restaurar ARQUIVO troca o banco pela copia (antes, guarda o atual)
 """
 import hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time, unicodedata
 from collections import deque
@@ -12,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = os.environ.get("GRADE_SITE", "https://grade.gabrielhpo.duckdns.org")
 BANCO = os.environ.get("GRADE_BANCO", "/var/lib/grade-contas/contas.db")
+COPIAS = os.path.join(os.path.dirname(BANCO), "copias")
 PORTA = 8098
 MAX_CORPO, MAX_CONTAS = 200_000, 5000
 DIA = 86400
@@ -43,6 +47,49 @@ def preparar():
           CREATE TABLE IF NOT EXISTS sessao(hash TEXT PRIMARY KEY, conta INTEGER NOT NULL REFERENCES conta ON DELETE CASCADE, vence INTEGER NOT NULL);
           CREATE TABLE IF NOT EXISTS convite(hash TEXT PRIMARY KEY, conta INTEGER NOT NULL REFERENCES conta ON DELETE CASCADE, vence INTEGER NOT NULL);
           CREATE INDEX IF NOT EXISTS sessao_conta ON sessao(conta);""")
+
+
+# ---------- copia de seguranca ----------
+def conferir(arq):
+    """Devolve quantas contas ha na copia. Para tudo se ela estiver estragada."""
+    if not os.path.isfile(arq): sys.exit(f"Arquivo não encontrado: {arq}")
+    try:
+        with closing(sqlite3.connect(arq)) as db:
+            if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok": raise sqlite3.DatabaseError
+            db.execute("SELECT email, nome, senha, dados, versao, criada FROM conta LIMIT 1")
+            return db.execute("SELECT count(*) FROM conta").fetchone()[0]
+    except sqlite3.Error: sys.exit(f"Cópia estragada: {arq}")
+
+
+def copiar(prefixo="contas", nome=None, manter=14):
+    """Copia com o site no ar. Fica sem sessoes nem links de senha: quem tiver o arquivo nao entra na conta de ninguem."""
+    if not os.path.isfile(BANCO): sys.exit(f"Banco não encontrado: {BANCO}")
+    os.makedirs(COPIAS, mode=0o700, exist_ok=True)
+    fim = os.path.join(COPIAS, f"{prefixo}-{nome or time.strftime('%Y-%m-%d')}.db"); tmp = fim + ".tmp"
+    if os.path.exists(tmp): os.remove(tmp)
+    os.close(os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+    with closing(abrir()) as db, closing(sqlite3.connect(tmp, isolation_level=None)) as c:
+        db.backup(c)
+        c.execute("PRAGMA journal_mode=DELETE")
+        c.execute("DELETE FROM sessao"); c.execute("DELETE FROM convite"); c.execute("VACUUM")
+    n = conferir(tmp)
+    with open(tmp, "rb+") as f: os.fsync(f.fileno())
+    os.replace(tmp, fim)
+    # So apaga as antigas depois que a nova passou na conferencia
+    for velha in sorted(x for x in os.listdir(COPIAS) if x.startswith(prefixo + "-") and x.endswith(".db"))[:-manter]: os.remove(os.path.join(COPIAS, velha))
+    return fim, n
+
+
+def restaurar(arq):
+    n = conferir(arq)
+    with closing(sqlite3.connect(":memory:")) as m:
+        # Le a copia antes de guardar o banco atual: a limpeza das antigas pode apagar justo o arquivo pedido
+        with closing(sqlite3.connect(arq)) as c: c.backup(m)
+        nome = f"{time.strftime('%Y-%m-%d-%H%M%S')}-{time.time_ns() % 10**9:09}"
+        antes = copiar("antes", nome, 5)[0] if os.path.isfile(BANCO) else None
+        with closing(abrir()) as db: m.backup(db)
+    preparar()
+    return n, antes
 
 
 # ---------- senha ----------
@@ -289,6 +336,10 @@ def main(a):
         ThreadingHTTPServer(("127.0.0.1", PORTA), Pedido).serve_forever()
     elif a == ["total"]:
         with closing(abrir()) as db: print(db.execute("SELECT count(*) FROM conta").fetchone()[0])
+    elif a == ["copiar"]: print("cópia pronta: %s (%d contas)" % copiar())
+    elif len(a) == 2 and a[0] == "conferir": print(f"cópia inteira, {conferir(a[1])} contas")
+    elif len(a) == 2 and a[0] == "restaurar":
+        n, antes = restaurar(a[1]); print(f"restaurado: {n} contas. O banco de antes está em {antes or '(não havia)'}")
     elif len(a) == 2 and a[0] == "link":
         with closing(abrir()) as db:
             x = db.execute("SELECT id, nome FROM conta WHERE email=?", (a[1].strip().lower(),)).fetchone()
