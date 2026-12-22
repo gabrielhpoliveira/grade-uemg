@@ -1,4 +1,5 @@
 import * as L from './logica.js';
+import { conta, guardar, iniciar } from './conta.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,9 +9,11 @@ const fmt = s => { const [a, n] = s.split('/'); return `${n}º semestre de ${a}`
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const CHECK = '<span class="caixa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></span>';
 
-let cur, ix, horarios = {}, E, alvo = null, desfazer = null, tToast;
+const TURNO = { matutino: 'Manhã', noturno: 'Noite' };
+let cur, ix, tab, tipoDe, horarios = {}, E, alvo = null, desfazer = null, tToast;
 
-const novo = () => ({ st: {}, atual: L.semestreDaData(new Date()), escolhas: {}, turmas: {}, naoPassei: [], turno: 'noturno', ac: 0, ext: 0, visto: false });
+const novo = () => ({ st: {}, atual: L.semestreDaData(new Date()), escolhas: {}, turmas: {}, naoPassei: [], turno: 'noturno', atividades: [], visto: false });
+const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(36)).join('');
 const SEM = /^20\d\d\/[12]$/;
 
 // So aceita o que faz sentido: serve para o navegador e para link recebido
@@ -23,11 +26,20 @@ function limpar(o) {
   if (SEM.test(o.atual)) n.atual = o.atual;
   if (Array.isArray(o.naoPassei)) n.naoPassei = o.naoPassei.filter(i => ix.has(i));
   if (o.turno === 'matutino') n.turno = 'matutino';
-  for (const k of ['ac', 'ext']) n[k] = Math.max(0, Math.min(999, Math.round(+o[k]) || 0));
+  if (Array.isArray(o.atividades)) n.atividades = o.atividades.map(limparAtividade).filter(Boolean).slice(0, MAX_ATIVIDADES);
+  // Antes o site guardava so o total de horas: vira um item na lista
+  else for (const [k, tipo] of [['ac', 'v1'], ['ext', 'v2']]) if (+o[k] > 0) n.atividades.push(limparAtividade({ tipo, nome: 'Horas que eu já tinha anotado', horas: +o[k] }));
   n.visto = !!o.visto;
   return n;
 }
+const MAX_ATIVIDADES = 200;
+function limparAtividade(a) {
+  const nome = String(a?.nome ?? '').trim().slice(0, 120), horas = Math.round(Math.min(999, +a?.horas) * 10) / 10;
+  if (!nome || !(horas > 0) || !tipoDe.has(a.tipo)) return null;
+  return { id: typeof a.id === 'string' && /^\w{1,20}$/.test(a.id) ? a.id : novoId(), tipo: a.tipo, nome, horas, data: /^\d{4}-\d\d-\d\d$/.test(a.data) ? a.data : '', link: L.linkSeguro(a.link) };
+}
 function salvar() {
+  if (conta.eu) return guardar(E);
   try { localStorage.setItem(CHAVE, JSON.stringify(E)); }
   catch { toast('Seu navegador não deixou salvar. Use "Copiar meu link" para guardar o progresso.'); }
 }
@@ -80,6 +92,7 @@ function pintarResumo() {
       <span><b>${conta('liberada')}</b> liberadas</span>
       <span><b>${conta('travada')}</b> travadas</span>
       ${zero ? '' : m.semestres ? `<span title="${esc(m.cadeia.map(nome).join(' → '))}">Faltam pelo menos <b>${plural(m.semestres, 'semestre', 'semestres')}</b> depois deste</span>` : c ? '<span>Último semestre de matérias</span>' : '<span><b>Todas as matérias feitas</b></span>'}
+      <div class="turno"><span id="r-turno">Estudo de</span><div class="seg" role="group" aria-labelledby="r-turno">${Object.entries(TURNO).map(([v, t]) => `<button data-acao="turno" data-turno="${v}" aria-pressed="${E.turno === v}">${t.toLowerCase()}</button>`).join('')}</div></div>
     </div>
     ${zero ? `<div class="comeco"><label for="ate">Para começar rápido, já concluí tudo até o</label>
       <select id="ate">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(p => `<option value="${p}">${p}º período</option>`).join('')}</select>
@@ -96,7 +109,7 @@ function cartao(d) {
 }
 function pintarGrade() {
   const ps = [...new Set(cur.disciplinas.map(d => d.periodo))];
-  const rolagem = $('.rola')?.scrollLeft || 0;
+  const rolagem = $('.rola')?.scrollLeft || 0, hs = L.contarHoras(tab, E.atividades);
   $('#grade').innerHTML = `
     <div class="legenda"><span><i class="feita"></i>Feita</span><span><i class="cursando"></i>Cursando</span><span><i class="liberada"></i>Pode cursar</span><span><i class="travada"></i>Travada por pré-requisito</span></div>
     <div class="rola"><div class="mapa">
@@ -107,8 +120,9 @@ function pintarGrade() {
       <svg class="fios" aria-hidden="true"></svg>
     </div></div>
     <div class="horas">
-      <label>Atividades complementares <input type="number" min="0" max="999" inputmode="numeric" data-horas="ac" value="${E.ac}"> de ${cur.horasComplementares} h</label>
-      <label>Extensão <input type="number" min="0" max="999" inputmode="numeric" data-horas="ext" value="${E.ext}"> de ${cur.horasExtensao} h</label>
+      <span>Atividades complementares: <b>${num(hs.ac)}</b> de ${cur.horasComplementares} h</span>
+      <span>Extensão: <b>${num(hs.ext)}</b> de ${cur.horasExtensao} h</span>
+      <button class="link" data-acao="atividades">Registrar atividades</button>
     </div>`;
   $('.rola').scrollLeft = rolagem;
 }
@@ -142,7 +156,7 @@ const quando = t => {
   t.aulas.forEach(([d, h]) => (por[d] ||= []).push(h));
   return Object.entries(por).map(([d, hs]) => `${DIAS[d].toLowerCase()} ${hs[0]}${hs.length > 1 ? ` (${hs.length} aulas)` : ''}`).join(', ');
 };
-const rotulo = t => `${t.titulo ? t.titulo + ', ' : ''}${t.turno}${t.turma ? ' turma ' + t.turma : ''}, ${t.periodo}º período: ${quando(t)}`;
+const rotulo = t => `${t.titulo ? t.titulo + ', ' : ''}${TURNO[t.turno].toLowerCase()}${t.turma ? ' turma ' + t.turma : ''}, ${t.periodo}º período: ${quando(t)}`;
 function turmaDe(id, h, guardada) {
   const ts = L.turmasDe(ix.get(id), h);
   return ts.find(t => t.id === guardada) || ts.find(t => t.turno === E.turno && t.periodo === ix.get(id).periodo) || ts.find(t => t.turno === E.turno) || ts[0];
@@ -184,7 +198,8 @@ function pintarPlano() {
   const travadas = abertas.filter(d => !livres.includes(d));
   const item = d => {
     const on = d.id in E.escolhas, n = peso(d), ts = L.turmasDe(d, h), t = on && turmaDe(d.id, h, E.escolhas[d.id]);
-    return `<li><label><input type="checkbox" data-escolha="${d.id}" ${on ? 'checked' : ''}><span><b>${esc(d.nome)}</b><small>${d.periodo}º período${n ? `, destrava ${plural(n, 'matéria', 'matérias')} pela frente` : ''}</small></span></label>
+    const soOutro = ts.length && d.tipo !== 'OP' && !ts.some(x => x.turno === E.turno);
+    return `<li><label><input type="checkbox" data-escolha="${d.id}" ${on ? 'checked' : ''}><span><b>${esc(d.nome)}</b><small>${d.periodo}º período${n ? `, destrava ${plural(n, 'matéria', 'matérias')} pela frente` : ''}${soOutro ? `. Só tem turma de ${TURNO[ts[0].turno].toLowerCase()}` : ''}</small></span></label>
       ${on && ts.length > 1 ? `<select data-turma="${d.id}" aria-label="Turma de ${esc(d.nome)}">${ts.map(x => `<option value="${x.id}" ${x === t ? 'selected' : ''}>${esc(rotulo(x))}</option>`).join('')}</select>` : ''}
       <span class="cr">${d.creditos} cr</span></li>`;
   };
@@ -226,8 +241,9 @@ function pintarPlano() {
   </aside></div>`;
 }
 
-let fH = { sem: null, ver: null };
+let fH = { sem: null, ver: null, turno: null };
 function pintarHorario() {
+  const turno = fH.turno || E.turno;
   const sems = Object.keys(horarios).sort().reverse();
   if (!fH.sem || !horarios[fH.sem]) fH.sem = horarios[E.atual] ? E.atual : sems[0];
   const h = horarios[fH.sem];
@@ -237,7 +253,7 @@ function pintarHorario() {
   if (fH.ver === null || (fH.ver === 'minhas' && !minhas.length)) fH.ver = minhas.length ? 'minhas' : String(ps[0]);
   const meu = fH.ver === 'minhas';
   const linhas = meu ? minhas.map(d => [d.id, turmaDe(d.id, h, E.turmas[d.id])]).filter(x => x[1])
-    : h.turmas.filter(t => t.turno === E.turno && String(t.periodo) === fH.ver).map(t => [t.id, t]);
+    : h.turmas.filter(t => t.turno === turno && String(t.periodo) === fH.ver).map(t => [t.id, t]);
   const cel = {};
   for (const [k, t] of linhas) for (const [d, hr] of t.aulas) (cel[hr] ||= {}), (cel[hr][d] ||= []).push([k, t]);
   const horas = Object.keys(cel).sort((a, b) => parseInt(a.replace(':', '')) - parseInt(b.replace(':', '')));
@@ -258,7 +274,7 @@ function pintarHorario() {
   $('#horario').innerHTML = `
     <div class="filtros">
       <label>Semestre<select data-f="sem">${sems.map(s => `<option value="${s}" ${s === fH.sem ? 'selected' : ''}>${fmt(s)}</option>`).join('')}</select></label>
-      <label>Turno<select data-f="turno">${['noturno', 'matutino'].map(t => `<option value="${t}" ${t === E.turno ? 'selected' : ''}>${t[0].toUpperCase() + t.slice(1)}</option>`).join('')}</select></label>
+      ${meu ? '' : `<label>Turno<select data-f="turno">${Object.entries(TURNO).map(([v, t]) => `<option value="${v}" ${v === turno ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}
       <label>Mostrar<select data-f="ver">${minhas.length ? `<option value="minhas" ${meu ? 'selected' : ''}>As que estou cursando</option>` : ''}${ps.map(p => `<option value="${p}" ${String(p) === fH.ver ? 'selected' : ''}>${p}º período</option>`).join('')}</select></label>
     </div>
     ${horas.length ? `<div class="quadro-rola"><table class="quadro"><thead><tr><th scope="col">Hora</th>${dias.map(d => `<th scope="col">${DIAS[d]}</th>`).join('')}</tr></thead><tbody>
@@ -272,6 +288,66 @@ function pintarHorario() {
     ${multi.length ? `<div class="bloco" style="margin-top:24px"><h2>Sua turma em cada matéria</h2><p class="suave">Mude aqui se você faz alguma em outro turno ou período.</p><ul class="lista">${multi.map(d => { const t = turmaDe(d.id, h, E.turmas[d.id]); return `<li><span style="flex:1;min-width:0"><b>${esc(d.nome)}</b><select data-minha="${d.id}" aria-label="Turma de ${esc(d.nome)}">${L.turmasDe(d, h).map(x => `<option value="${x.id}" ${x === t ? 'selected' : ''}>${esc(rotulo(x))}</option>`).join('')}</select></span></li>`; }).join('')}</ul></div>` : ''}`;
 }
 
+// ---------- atividades complementares e de extensao ----------
+const num = n => n.toLocaleString('pt-BR');
+const dataBR = d => d.split('-').reverse().join('/');
+let rasc = {}; // o que esta no formulario, para nao perder quando a tela redesenha
+const NOME_CONTA = { ac: 'Complementares', ext: 'Extensão' };
+function dicaTipo() {
+  const t = tipoDe.get(rasc.tipo);
+  if (!t) return 'O tipo define quanto das horas é aproveitado.';
+  const vale = t.cada ? `Cada uma vale ${t.cada} h.` : t.limite ? `Aproveita ${t.pct}% das horas, até ${t.limite} h somando todas desse tipo.` : 'Entra com o total informado.';
+  return `${vale} Comprovante: ${t.comprovante[0].toLowerCase() + t.comprovante.slice(1)}.`;
+}
+const rotuloHoras = () => tipoDe.get(rasc.tipo)?.cada ? 'Quantidade' : 'Horas';
+function pintarAtividades() {
+  const r = L.contarHoras(tab, E.atividades), edita = E.atividades.some(a => a.id === rasc.id);
+  const grupos = c => tab.grupos.filter(g => g.conta === c);
+  const quadro = (c, total) => `<section class="meta"><h2>${NOME_CONTA[c]}</h2><p><span class="total">${num(r[c])}</span> de ${total} h</p>
+    <div class="barra" role="img" aria-label="${num(r[c])} de ${total} horas"><i class="f" style="width:${Math.min(100, r[c] / total * 100)}%"></i></div>
+    ${c === 'ac' ? `<dl>${grupos(c).filter(g => g.max || r.noGrupo[g.id]).map(g => `<div><dt>${g.nome}</dt><dd>${num(r.noGrupo[g.id] || 0)}${g.max ? ` de até ${g.max}` : ''} h</dd></div>`).join('')}</dl><p class="suave">O PPC pede pelo menos uma atividade de cada: extensão, ensino e pesquisa.</p>`
+      : '<p class="suave">São as horas de extensão do curso, separadas das complementares.</p>'}</section>`;
+  const lista = c => {
+    const as = E.atividades.filter(a => tab.grupos.find(g => g.id === tipoDe.get(a.tipo).grupo).conta === c).sort((a, b) => b.data.localeCompare(a.data));
+    return as.length ? `<div class="bloco"><h2>${NOME_CONTA[c]}</h2><ul class="lista">${as.map(a => {
+      const t = tipoDe.get(a.tipo), g = tab.grupos.find(x => x.id === t.grupo), v = r.vale[a.id];
+      return `<li><span class="oque"><b>${esc(a.nome)}</b><small>${c === 'ac' ? g.nome + ': ' : ''}${esc(t.nome)}${a.data ? `, ${dataBR(a.data)}` : ''}</small>${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(new URL(a.link).hostname.replace(/^www\./, ''))}</a>` : ''}</span>
+        <span class="cr">${t.cada ? plural(a.horas, 'item', 'itens') : num(a.horas) + ' h'}, ${v ? `vale ${num(v)} h` : 'passou do limite'}</span>
+        <span class="acoes"><button class="link" data-acao="editar" data-at="${a.id}" aria-label="Editar ${esc(a.nome)}">Editar</button><button class="link" data-acao="remover" data-at="${a.id}" aria-label="Remover ${esc(a.nome)}">Remover</button></span></li>`;
+    }).join('')}</ul></div>` : '';
+  };
+  $('#atividades').innerHTML = `<div class="duas"><div>
+      <div class="metas">${quadro('ac', cur.horasComplementares)}${quadro('ext', cur.horasExtensao)}</div>
+      ${E.atividades.length ? lista('ac') + lista('ext') : '<p class="vazio bloco">Nenhuma atividade registrada. Anote palestras, cursos, monitoria e projetos para saber quanto falta.</p>'}
+      <p class="suave">Estimativa pela tabela do ${esc(tab.fonte)}. Quem valida as horas é a coordenação.</p></div>
+    <form class="lado" id="f-atividade" autocomplete="off"><h2>${edita ? 'Editar atividade' : 'Registrar atividade'}</h2>
+      <label class="campo">O que você fez<input name="nome" maxlength="120" required value="${esc(rasc.nome || '')}"></label>
+      <label class="campo">Tipo<select name="tipo" required><option value="">Escolha</option>${tab.grupos.map(g => `<optgroup label="${NOME_CONTA[g.conta]}${g.nome === NOME_CONTA[g.conta] || g.id === 'cur' ? '' : ': ' + g.nome.toLowerCase()}">${tab.tipos.filter(t => t.grupo === g.id).map(t => `<option value="${t.id}" ${t.id === rasc.tipo ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <p class="suave dica" id="dica-tipo">${esc(dicaTipo())}</p>
+      <div class="par"><label class="campo"><span id="rot-horas">${rotuloHoras()}</span><input name="horas" type="number" min="0.5" max="999" step="0.5" inputmode="decimal" required value="${esc(rasc.horas ?? '')}"></label>
+        <label class="campo">Data (opcional)<input name="data" type="date" value="${esc(rasc.data || '')}"></label></div>
+      <label class="campo">Link do certificado (opcional)<input name="link" inputmode="url" maxlength="500" placeholder="drive.google.com/..." value="${esc(rasc.link || '')}"></label>
+      <p class="alerta" role="alert" hidden></p>
+      <button class="btn principal">${edita ? 'Salvar mudanças' : 'Registrar'}</button>${edita ? '<button type="button" class="btn" data-acao="cancelar">Cancelar</button>' : ''}</form></div>`;
+}
+document.addEventListener('input', e => {
+  if (e.target.form?.id !== 'f-atividade') return;
+  rasc[e.target.name] = e.target.value;
+  if (e.target.name === 'tipo') { $('#dica-tipo').textContent = dicaTipo(); $('#rot-horas').textContent = rotuloHoras(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'f-atividade') return;
+  e.preventDefault();
+  const falha = m => { const a = e.target.querySelector('.alerta'); a.textContent = m; a.hidden = false; };
+  const a = limparAtividade(rasc), i = E.atividades.findIndex(x => x.id === rasc.id);
+  if (!a) return falha('Preencha o que você fez, o tipo e as horas.');
+  if (rasc.link?.trim() && !a.link) return falha('Esse link não parece um endereço da web. Copie de novo.');
+  if (i < 0 && E.atividades.length >= MAX_ATIVIDADES) return falha(`O limite é de ${MAX_ATIVIDADES} atividades.`);
+  rasc = {};
+  mudar(() => { if (i < 0) E.atividades.push(a); else E.atividades[i] = a; }, i < 0 ? 'Atividade registrada.' : 'Atividade atualizada.');
+  $('#f-atividade [name=nome]').focus({ preventScroll: true });
+});
+
 let aba = 'grade';
 function pintar() {
   // Mantem o foco do teclado depois de redesenhar
@@ -279,13 +355,14 @@ function pintar() {
   const card = a?.closest?.('.card')?.dataset.id;
   const sel = card && k.acao ? `.card[data-id="${card}"] [data-acao="${k.acao}"]`
     : k.escolha ? `[data-escolha="${k.escolha}"]` : k.passei ? `[data-passei="${k.passei}"]` : k.f ? `[data-f="${k.f}"]`
-    : k.turma ? `[data-turma="${k.turma}"]` : k.minha ? `[data-minha="${k.minha}"]` : k.p ? `[data-p="${k.p}"]` : k.acao === 'situacao' ? `[data-acao="situacao"][data-v="${k.v}"]` : null;
+    : k.turma ? `[data-turma="${k.turma}"]` : k.minha ? `[data-minha="${k.minha}"]` : k.p ? `[data-p="${k.p}"]` : k.acao === 'turno' ? `[data-acao="turno"][data-turno="${k.turno}"]` : k.acao === 'situacao' ? `[data-acao="situacao"][data-v="${k.v}"]` : null;
   const abertos = [...document.querySelectorAll('#plano details')].map(d => d.open && d.querySelector('summary').textContent.split('(')[0]);
   pintarResumo();
   document.querySelectorAll('[role=tab]').forEach(t => { const on = t.dataset.aba === aba; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.dataset.aba).hidden = !on; });
   if (aba === 'grade') pintarGrade();
   if (aba === 'plano') { pintarPlano(); document.querySelectorAll('#plano details').forEach(d => { d.open = abertos.includes(d.querySelector('summary').textContent.split('(')[0]); }); }
   if (aba === 'horario') pintarHorario();
+  if (aba === 'atividades') pintarAtividades();
   pintarDetalhe();
   if (aba === 'grade') focar(alvo);
   if (sel) $(sel)?.focus({ preventScroll: true });
@@ -304,6 +381,11 @@ document.addEventListener('click', e => {
     ir: () => { alvo = id; pintarDetalhe(); if (aba === 'grade') { focar(id); $(`.card[data-id="${id}"]`).scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); } },
     fechar: () => { const v = alvo; alvo = null; pintarDetalhe(); if (aba === 'grade') { focar(null); $(`.card[data-id="${v}"] .abre`)?.focus({ preventScroll: true }); } },
     situacao: () => marcar(alvo, b.dataset.v),
+    turno: () => { const t = b.dataset.turno; if (t === E.turno) return; mudar(() => { E.turno = t; E.turmas = {}; for (const i in E.escolhas) E.escolhas[i] = ''; fH.turno = null; }, `Turmas da ${TURNO[t].toLowerCase()} em primeiro lugar.`); },
+    atividades: () => { irAba('atividades'); scrollTo({ top: 0 }); },
+    editar: () => { rasc = { ...E.atividades.find(a => a.id === b.dataset.at) }; pintarAtividades(); $('#f-atividade').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('#f-atividade [name=nome]').focus({ preventScroll: true }); },
+    cancelar: () => { rasc = {}; pintarAtividades(); },
+    remover: () => { const i = b.dataset.at; if (rasc.id === i) rasc = {}; mudar(() => { E.atividades = E.atividades.filter(a => a.id !== i); }, 'Atividade removida.'); },
     verplano: () => $('.lado').scrollIntoView({ behavior: 'smooth', block: 'center' }),
     periodo: () => { const p = +b.dataset.p, on = !!b.dataset.on; mudar(() => { cur.disciplinas.filter(d => d.periodo === p).forEach(d => { if (on) { E.st[d.id] = L.FEITA; delete E.escolhas[d.id]; } else delete E.st[d.id]; }); }, `${p}º período ${on ? 'marcado como feito' : 'desmarcado'}.`); },
     ate: () => { const n = +$('#ate').value; mudar(() => cur.disciplinas.filter(d => d.periodo <= n).forEach(d => { E.st[d.id] = L.FEITA; }), `Tudo até o ${n}º período marcado como feito.`); },
@@ -313,7 +395,7 @@ document.addEventListener('click', e => {
         E.st = L.fechar(E.st, new Set(E.naoPassei));
         E.turmas = {};
         for (const [i, t] of Object.entries(E.escolhas)) { E.st[i] = L.CURSANDO; const tt = turmaDe(+i, horarios[prox], t); if (tt) E.turmas[i] = tt.id; }
-        E.escolhas = {}; E.naoPassei = []; E.atual = prox; fH = { sem: null, ver: null };
+        E.escolhas = {}; E.naoPassei = []; E.atual = prox; fH = { sem: null, ver: null, turno: null };
       }, `Pronto, você está no ${fmt(prox)}.`);
       scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -326,12 +408,10 @@ document.addEventListener('change', e => {
   else if (k.turma) mudar(() => { E.escolhas[k.turma] = t.value; });
   else if (k.minha) mudar(() => { E.turmas[k.minha] = t.value; });
   else if (k.passei) mudar(() => { const i = +k.passei; E.naoPassei = t.checked ? E.naoPassei.filter(x => x !== i) : [...E.naoPassei, i]; });
-  else if (k.horas) mudar(() => { E[k.horas] = Math.max(0, Math.min(999, Math.round(+t.value) || 0)); });
-  else if (k.f === 'turno') mudar(() => { E.turno = t.value; E.turmas = {}; });
   else if (k.f) { fH[k.f] = t.value; if (k.f === 'sem') fH.ver = null; pintarHorario(); $(`[data-f="${k.f}"]`).focus(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && alvo) return $('[data-acao=fechar]').click();
+  if (e.key === 'Escape' && alvo && !$('#janela').open) return $('[data-acao=fechar]').click();
   if (e.target.role === 'tab' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
     const ts = [...document.querySelectorAll('[role=tab]')], n = ts[(ts.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : ts.length - 1)) % ts.length];
     irAba(n.dataset.aba); n.focus();
@@ -346,11 +426,11 @@ addEventListener('resize', () => { if (aba === 'grade') focar(alvo); });
 
 // O progresso vai depois do #, que o navegador nao envia ao servidor
 function link() {
-  const l = s => Object.keys(E.st).filter(i => E.st[i] === s).join('.');
-  return `${location.origin}${location.pathname}#g=${l(L.FEITA)}_${l(L.CURSANDO)}_${E.atual.replace('/', '-')}_${E.turno[0]}_${E.ac}_${E.ext}`;
+  const hs = L.contarHoras(tab, E.atividades), l = s => Object.keys(E.st).filter(i => E.st[i] === s).join('.');
+  return `${location.origin}${location.pathname}#g=${l(L.FEITA)}_${l(L.CURSANDO)}_${E.atual.replace('/', '-')}_${E.turno[0]}_${Math.round(hs.ac)}_${Math.round(hs.ext)}`;
 }
 $('#compartilhar').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(link()); toast('Link copiado. Abra no celular ou guarde como cópia do seu progresso.'); }
+  try { await navigator.clipboard.writeText(link()); toast('Link copiado. Ele leva as matérias e o total de horas, sem a lista de atividades.'); }
   catch { prompt('Copie o link com o seu progresso:', link()); }
 });
 function lerLink() {
@@ -363,22 +443,32 @@ function lerLink() {
   const n = limpar({ st, atual: m[3].replace('-', '/'), turno: m[4] === 'm' ? 'matutino' : 'noturno', ac: m[5], ext: m[6] });
   if (JSON.stringify(n.st) === JSON.stringify(E.st)) return;
   const tinha = Object.keys(E.st).length;
-  if (tinha && !confirm('Este link traz outro progresso. Substituir o que está salvo neste navegador?')) return;
+  if (tinha && !confirm(`Este link traz outras matérias marcadas. Substituir as que estão ${conta.eu ? 'na sua conta' : 'salvas neste navegador'}?`)) return;
+  if (E.atividades.length) n.atividades = E.atividades; // o link nao traz a lista, entao nao apaga a sua
   E = n; salvar();
 }
 
+// O que a conta (conta.js) precisa mexer aqui
+const semDesfazer = () => { $('#toast').hidden = true; desfazer = null; }; // desfazer nao pode misturar contas
+const doNavegador = () => { try { return limpar(JSON.parse(localStorage.getItem(CHAVE))); } catch { return novo(); } };
+const ponte = {
+  toast, turno: () => E.turno,
+  carregar: d => { semDesfazer(); E = limpar(d); if (!E.atividades.some(a => a.id === rasc.id)) delete rasc.id; pintar(); },
+  adotar: turno => { semDesfazer(); E = doNavegador(); if (turno) E.turno = turno; try { localStorage.removeItem(CHAVE); } catch { /* sem dados salvos */ } pintar(); return E; },
+  semConta: () => { semDesfazer(); rasc = {}; alvo = null; E = doNavegador(); pintar(); },
+};
+
 const pega = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); };
 try {
-  const [c, sems] = await Promise.all([pega('dados/curriculo.json'), pega('dados/semestres.json')]);
-  cur = c; ix = L.indexar(c);
+  const [c, sems, ativ] = await Promise.all([pega('dados/curriculo.json'), pega('dados/semestres.json'), pega('dados/atividades.json')]);
+  tab = ativ; tipoDe = new Map(tab.tipos.map(t => [t.id, t])); cur = c; ix = L.indexar(c);
   (await Promise.all(sems.map(s => pega(`dados/horario-${s.replace('/', '-')}.json`).catch(() => null)))).forEach(h => { if (h) horarios[h.semestre] = h; });
-  let salvo = null;
-  try { salvo = JSON.parse(localStorage.getItem(CHAVE)); } catch { /* sem dados salvos */ }
-  E = limpar(salvo);
-  lerLink();
+  E = doNavegador();
   $('#rodape').innerHTML = `<p>Matérias e pré-requisitos do <a href="${esc(c.ppc.url)}">${esc(c.ppc.titulo)}</a>. Horários da <a href="${esc(c.horariosUrl)}">página da UEMG Divinópolis</a>.</p>
-    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. Seu progresso fica salvo só neste navegador.</p>`;
+    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. Sem conta, o progresso fica só neste navegador.</p>`;
   pintar();
+  await iniciar(ponte);
+  if (location.hash.startsWith('#g=')) { lerLink(); pintar(); }
 } catch (err) {
   console.error(err);
   $('#grade').innerHTML = '<p class="vazio">Não deu para carregar as matérias. Confira a internet e recarregue a página.</p>';

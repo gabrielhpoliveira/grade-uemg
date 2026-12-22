@@ -88,3 +88,24 @@ export function minimoSemestres(ix, st, atual, teto = 32) {
   const porCredito = Math.ceil(cred / teto);
   return { semestres: Math.max(max, porCredito), cadeia: max >= porCredito ? cadeia : [] };
 }
+
+// Quanto cada atividade vale pelo PPC: percentual aproveitado, limite do tipo e limite da modalidade.
+// atividades: [{ id, tipo, horas }]; nos tipos com "cada" (ex.: artigo), horas e a quantidade
+export function contarHoras(tab, atividades) {
+  const tipos = new Map(tab.tipos.map(t => [t.id, t])), grupos = new Map(tab.grupos.map(g => [g.id, g]));
+  const noTipo = {}, noGrupo = {}, vale = {}, total = { ac: 0, ext: 0 }, r1 = x => Math.round(x * 10) / 10;
+  for (const a of atividades) {
+    const t = tipos.get(a.tipo), g = grupos.get(t.grupo);
+    const v = r1(Math.max(0, Math.min(a.horas * (t.cada || 1) * t.pct / 100, (t.limite ?? Infinity) - (noTipo[t.id] || 0), (g.max ?? Infinity) - (noGrupo[g.id] || 0))));
+    vale[a.id] = v;
+    noTipo[t.id] = r1((noTipo[t.id] || 0) + v); noGrupo[g.id] = r1((noGrupo[g.id] || 0) + v); total[g.conta] = r1(total[g.conta] + v);
+  }
+  return { ...total, vale, noGrupo };
+}
+// So aceita endereco da web: "javascript:" e afins viram vazio
+export function linkSeguro(s) {
+  s = String(s ?? '').trim();
+  if (!s) return '';
+  if (!/^[a-z][a-z\d+.-]*:/i.test(s)) s = 'https://' + s;
+  try { const u = new URL(s); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') && u.href.length <= 500 ? u.href : ''; } catch { return ''; }
+}
