@@ -1,9 +1,12 @@
 import * as L from './logica.js';
 import { conta, guardar, iniciar } from './conta.js';
+import * as O from './offline.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHAVE = 'grade-uemg-engcomp';
+// So existe no arquivo baixado para usar sem internet: { site, data, arquivos }
+const embutido = JSON.parse($('#embutido')?.textContent || 'null');
 const DIAS = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const fmt = s => { const [a, n] = s.split('/'); return `${n}º semestre de ${a}`; };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -291,6 +294,7 @@ function pintarHorario() {
 // ---------- atividades complementares e de extensao ----------
 const num = n => n.toLocaleString('pt-BR');
 const dataBR = d => d.split('-').reverse().join('/');
+const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso do aluno
 let rasc = {}; // o que esta no formulario, para nao perder quando a tela redesenha
 const NOME_CONTA = { ac: 'Complementares', ext: 'Extensão' };
 function dicaTipo() {
@@ -386,6 +390,24 @@ document.addEventListener('click', e => {
     editar: () => { rasc = { ...E.atividades.find(a => a.id === b.dataset.at) }; pintarAtividades(); $('#f-atividade').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('#f-atividade [name=nome]').focus({ preventScroll: true }); },
     cancelar: () => { rasc = {}; pintarAtividades(); },
     remover: () => { const i = b.dataset.at; if (rasc.id === i) rasc = {}; mudar(() => { E.atividades = E.atividades.filter(a => a.id !== i); }, 'Atividade removida.'); },
+    offline: () => {
+      const d = $('#offline');
+      d.innerHTML = embutido ? O.janelaArquivo(dataBR(embutido.data), esc(embutido.site)) : O.janelaSite();
+      d.showModal();
+      if (!embutido) O.guardarSite();
+    },
+    fecharoffline: () => $('#offline').close(),
+    baixarsite: async () => {
+      b.disabled = true;
+      const dados = { site: location.origin + location.pathname, data: hoje(), arquivos };
+      try { await O.baixarSite(dados); $('#offline').close(); toast('Arquivo baixado. Abra com dois cliques.'); }
+      catch { $('#offline').close(); toast('Não deu para baixar. Confira a internet e tente de novo.'); }
+    },
+    instalar: () => { $('#offline').close(); O.instalar(); },
+    baixarcopia: () => {
+      O.baixar(`grade-uemg-copia-${hoje()}.json`, 'application/json', O.criarCopia(E, cur.curso, hoje()));
+      $('#offline').close(); toast('Cópia baixada. Guarde em um lugar seguro.');
+    },
     verplano: () => $('.lado').scrollIntoView({ behavior: 'smooth', block: 'center' }),
     periodo: () => { const p = +b.dataset.p, on = !!b.dataset.on; mudar(() => { cur.disciplinas.filter(d => d.periodo === p).forEach(d => { if (on) { E.st[d.id] = L.FEITA; delete E.escolhas[d.id]; } else delete E.st[d.id]; }); }, `${p}º período ${on ? 'marcado como feito' : 'desmarcado'}.`); },
     ate: () => { const n = +$('#ate').value; mudar(() => cur.disciplinas.filter(d => d.periodo <= n).forEach(d => { E.st[d.id] = L.FEITA; }), `Tudo até o ${n}º período marcado como feito.`); },
@@ -402,8 +424,19 @@ document.addEventListener('click', e => {
   }[b.dataset.acao];
   f?.();
 });
+async function abrirCopia(campo) {
+  const [f] = campo.files, p = f && f.size < 2e6 ? O.lerCopia(await f.text()) : null;
+  campo.value = '';
+  if (!f) return;
+  $('#offline').close();
+  if (!p) return toast('Esse arquivo não é uma cópia do progresso.');
+  rasc = {}; alvo = null;
+  mudar(() => { E = limpar(p); }, 'Cópia aberta. O progresso dela está na tela.');
+}
+$('#offline').addEventListener('click', e => { if (e.target === e.currentTarget) e.target.close(); });
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset;
+  if (t.id === 'abrir-copia') return void abrirCopia(t);
   if (k.escolha) mudar(() => { if (t.checked) E.escolhas[k.escolha] = ''; else delete E.escolhas[k.escolha]; });
   else if (k.turma) mudar(() => { E.escolhas[k.turma] = t.value; });
   else if (k.minha) mudar(() => { E.turmas[k.minha] = t.value; });
@@ -411,7 +444,7 @@ document.addEventListener('change', e => {
   else if (k.f) { fH[k.f] = t.value; if (k.f === 'sem') fH.ver = null; pintarHorario(); $(`[data-f="${k.f}"]`).focus(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && alvo && !$('#janela').open) return $('[data-acao=fechar]').click();
+  if (e.key === 'Escape' && alvo && !$('dialog[open]')) return $('[data-acao=fechar]').click();
   if (e.target.role === 'tab' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
     const ts = [...document.querySelectorAll('[role=tab]')], n = ts[(ts.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : ts.length - 1)) % ts.length];
     irAba(n.dataset.aba); n.focus();
@@ -427,7 +460,7 @@ addEventListener('resize', () => { if (aba === 'grade') focar(alvo); });
 // O progresso vai depois do #, que o navegador nao envia ao servidor
 function link() {
   const hs = L.contarHoras(tab, E.atividades), l = s => Object.keys(E.st).filter(i => E.st[i] === s).join('.');
-  return `${location.origin}${location.pathname}#g=${l(L.FEITA)}_${l(L.CURSANDO)}_${E.atual.replace('/', '-')}_${E.turno[0]}_${Math.round(hs.ac)}_${Math.round(hs.ext)}`;
+  return `${embutido?.site || location.origin + location.pathname}#g=${l(L.FEITA)}_${l(L.CURSANDO)}_${E.atual.replace('/', '-')}_${E.turno[0]}_${Math.round(hs.ac)}_${Math.round(hs.ext)}`;
 }
 $('#compartilhar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(link()); toast('Link copiado. Ele leva as matérias e o total de horas, sem a lista de atividades.'); }
@@ -458,16 +491,23 @@ const ponte = {
   semConta: () => { semDesfazer(); rasc = {}; alvo = null; E = doNavegador(); pintar(); },
 };
 
-const pega = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); };
+const arquivos = embutido?.arquivos || {}; // o que foi lido, para o arquivo sem internet levar igual
+const pega = async u => {
+  if (embutido) { if (arquivos[u]) return arquivos[u]; throw new Error(u); }
+  const r = await fetch(u, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(u);
+  return (arquivos[u] = await r.json());
+};
 try {
   const [c, sems, ativ] = await Promise.all([pega('dados/curriculo.json'), pega('dados/semestres.json'), pega('dados/atividades.json')]);
   tab = ativ; tipoDe = new Map(tab.tipos.map(t => [t.id, t])); cur = c; ix = L.indexar(c);
   (await Promise.all(sems.map(s => pega(`dados/horario-${s.replace('/', '-')}.json`).catch(() => null)))).forEach(h => { if (h) horarios[h.semestre] = h; });
   E = doNavegador();
   $('#rodape').innerHTML = `<p>Matérias e pré-requisitos do <a href="${esc(c.ppc.url)}">${esc(c.ppc.titulo)}</a>. Horários da <a href="${esc(c.horariosUrl)}">página da UEMG Divinópolis</a>.</p>
-    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. Sem conta, o progresso fica só neste navegador.</p>`;
+    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. ${embutido ? 'O' : 'Sem conta, o'} progresso fica só neste navegador.</p>`;
+  if (embutido) { conta.existe = false; $('#b-offline').textContent = 'Guardar cópia'; } else O.prepararCelular();
   pintar();
-  await iniciar(ponte);
+  if (!embutido) await iniciar(ponte);
   if (location.hash.startsWith('#g=')) { lerLink(); pintar(); }
 } catch (err) {
   console.error(err);

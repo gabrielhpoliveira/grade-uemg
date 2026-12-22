@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-cheio.png">
+<link rel="manifest" href="manifesto.json">
 <link rel="stylesheet" href="estilo.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -23,6 +25,7 @@
     <button role="tab" id="t-horario" aria-controls="horario" data-aba="horario">Horário</button>
     <button role="tab" id="t-atividades" aria-controls="atividades" data-aba="atividades">Atividades</button>
   </nav>
+  <button class="btn" id="b-offline" data-acao="offline">Usar sem internet</button>
   <button class="btn" id="compartilhar">Copiar meu link</button>
   <button class="btn" id="conta" hidden>Entrar</button>
 </header>
@@ -37,6 +40,7 @@
 <footer id="rodape"></footer>
 <aside id="detalhe" class="detalhe" aria-label="Detalhes da matéria" hidden></aside>
 <dialog id="janela" aria-label="Sua conta"></dialog>
+<dialog id="offline" aria-labelledby="t-offline"></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

@@ -13,8 +13,17 @@ Site para alunos da UEMG planejarem o curso: marque o que já fez e veja o que p
 - **Horário:** ver a semana com professor e sala, com aviso quando duas aulas batem.
 - **Atividades:** registrar horas complementares e de extensão, com link do certificado, e ver quanto vale pela tabela do PPC.
 - **Turno:** escolher manhã ou noite para ver primeiro as turmas certas.
+- **Sem internet:** baixar um arquivo para o computador ou instalar no celular, e guardar uma cópia do progresso.
 
-A conta (nome, e-mail e senha) guarda o progresso e abre em qualquer aparelho. Sem conta, ele fica só no navegador.
+Não precisa de conta: sem ela, o que você marca fica só no seu aparelho. A conta (nome, e-mail e senha) é para quem quer abrir o mesmo progresso em vários aparelhos.
+
+## Usar sem internet
+
+Tudo começa no botão "Usar sem internet" do site.
+
+- **Computador:** baixe `grade-uemg-sem-internet.html` e abra com dois cliques. Funciona em Windows, Linux e Mac, sem instalar nada. O arquivo é bloqueado para não se conectar a nada, e dá para conferir isso abrindo ele em um editor de texto.
+- **Celular:** adicione o site à tela inicial e abra uma vez com internet.
+- **Trocar de aparelho:** "Baixar cópia" gera um arquivo JSON, e "Abrir cópia" lê esse arquivo no outro aparelho.
 
 ## Como foi feito
 

@@ -110,6 +110,11 @@ dialog::backdrop{background:#00000080}
 .janela .fechar{position:absolute;top:16px;right:16px}
 .janela .link{font-size:inherit}
 .janela details>summary{margin:0}.janela details[open]>summary{margin-bottom:12px}
+.janela section{display:grid;gap:8px;justify-items:start}
+.botoes{display:flex;flex-wrap:wrap;gap:8px}
+.arquivo{position:relative;display:inline-block;cursor:pointer}
+.arquivo input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.arquivo:focus-within{outline:2px solid var(--acento);outline-offset:2px}
 .btn.perigo{color:var(--erro);border-color:var(--erro)}
 
 .duas{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
@@ -162,7 +167,7 @@ body.com-detalhe{padding-bottom:340px}
 
 @media (max-width:900px){
   .topo,.resumo,main,footer{padding-inline:16px}
-  .topo{padding-block:14px}
+  .topo{padding-block:14px;column-gap:8px}
   .abas{order:3;width:100%;margin:0;overflow-x:auto}.abas button{flex:auto;padding:8px 6px;font-size:14px;white-space:nowrap}
   .turno{margin-left:0}.metas{gap:24px}
   .titulo{margin-right:auto}.titulo h1{font-size:18px}

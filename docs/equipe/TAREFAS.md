@@ -14,6 +14,7 @@ O que está em andamento aparece nos ramos `gabriel/...` e `junior/...`. A visã
 - `pequena` Mostrar o caminho da conta em cada atividade: horas feitas, percentual, limite e quanto vale.
 - `pequena` Avisar o que falta nas horas: modalidade vazia, atividade sem certificado e limite atingido.
 - `pequena` `site/app.js`: os números dos estágios (52, 59 e 65) estão fixos no código do plano. Levar essa regra para os dados do currículo, com teste.
+- `média` Anexar certificados (PDF e foto) guardados só no aparelho do aluno, com cópia para baixar. Nada vai para a VPS.
 - `média` Importar o horário de 2027/1 quando a UEMG publicar os PDFs. Conferir com o PDF, célula por célula.
 
 ## Perguntar à coordenação
