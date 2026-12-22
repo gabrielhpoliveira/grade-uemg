@@ -16,4 +16,4 @@ Testes rodados e o que foi visto no site. Diga também o que não foi conferido.
 
 ## Próximo passo
 
-O que a próxima IA precisa saber para continuar.
+O que a próxima pessoa precisa saber para continuar.

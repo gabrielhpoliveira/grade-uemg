@@ -27,4 +27,4 @@
 ## Próximo passo
 
 - O Junior dá o ok no PR. Depois de juntar, conferir o login no site no ar.
-- O `CLAUDE.md` diz que o progresso fica só no navegador. Atualizar quando os ramos que mexem nele forem juntados.
+- O `CONTRIBUTING.md` diz que o progresso fica só no navegador. Atualizar quando os ramos que mexem nele forem juntados.

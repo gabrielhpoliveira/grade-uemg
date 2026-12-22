@@ -1,6 +1,6 @@
 # Grade de Engenharia de Computação
 
-Site para alunos da UEMG Divinópolis planejarem o curso: marque o que já fez e veja o que pode cursar, o que está travado e o que cada matéria libera.
+Site para alunos da UEMG planejarem o curso: marque o que já fez e veja o que pode cursar, o que está travado e o que cada matéria libera.
 
 **Acesse: [grade.gabrielhpo.duckdns.org](https://grade.gabrielhpo.duckdns.org)**
 
@@ -76,4 +76,4 @@ Se o PPC mudar, edite a tabela em `ferramentas/gerar_curriculo.py` e rode o scri
 
 ---
 
-Projeto de aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar.
+Projeto independente, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar.

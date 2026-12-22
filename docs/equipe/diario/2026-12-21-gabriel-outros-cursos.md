@@ -12,7 +12,7 @@ Entraram a lista dos 17 cursos presenciais de Divinópolis, com turnos e página
 
 O Gabriel quer que alunos de outros cursos usem o site. Ele também quer um ritmo de 2 a 3 melhorias por semana, cada uma pequena e útil.
 
-`docs/ia/TAREFAS.md` e `docs/ia/ideias/` estão reservados pelo Junior, por isso o plano ficou em `docs/`.
+`docs/equipe/TAREFAS.md` e `docs/equipe/ideias/` estão reservados pelo Junior, por isso o plano ficou em `docs/`.
 
 ## Como foi conferido
 
@@ -22,4 +22,4 @@ Nomes e turnos comparados com a página de cursos e a de horários da UEMG em 21
 
 - Juntar `gabriel/contas`, que muda `site/app.js`.
 - Depois, a etapa 1 de `docs/outros-cursos.md`.
-- Quando o ramo do Junior entrar, apontar o plano em `docs/ia/TAREFAS.md`.
+- Quando o ramo do Junior entrar, apontar o plano em `docs/equipe/TAREFAS.md`.
