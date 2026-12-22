@@ -1,21 +1,37 @@
-# Todo push na main roda os testes. Se passarem, a versao vai para o ramo "publicado",
-# que a VPS confere a cada minuto. Se falharem, o site no ar continua como estava.
+# Testa todo PR e tudo que entra em "desenvolvimento" e na "main".
+# So a main publica: se os testes passarem, a versao vai para o ramo "publicado", que a VPS
+# confere a cada minuto. Se falharem, o site no ar continua como estava.
 name: Testar e publicar
 on:
-  push: { branches: [main] }
+  push: { branches: [main, desenvolvimento] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: "publicar-${{ github.ref }}" }
+concurrency:
+  group: "publicar-${{ github.ref }}"
+  # Em PR, um envio novo cancela o teste do anterior. Uma publicacao nunca e cortada no meio.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   testar:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: node --test ferramentas/testes.mjs
-      - run: python3 ferramentas/testar_contas.py
-      - run: for f in site/*.js; do node --check "$f"; done
+      - name: Regras da grade e dados
+        run: node --test ferramentas/testes.mjs
+      - name: Contas
+        run: python3 ferramentas/testar_contas.py
+      - name: Conferência de ramos
+        run: python3 ferramentas/testar_ramos.py
+      - name: Sintaxe
+        run: |
+          for f in site/*.js; do node --check "$f"; done
+          for f in vps/*.sh ferramentas/*.sh; do bash -n "$f"; done
+          python3 -m compileall -q ferramentas servidor
+      - name: curriculo.json igual ao que o script gera
+        run: |
+          python3 ferramentas/gerar_curriculo.py
+          git diff --exit-code -- site/dados/curriculo.json || { echo "::error::Mude ferramentas/gerar_curriculo.py e gere o curriculo.json de novo."; exit 1; }
   publicar:
     needs: testar
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

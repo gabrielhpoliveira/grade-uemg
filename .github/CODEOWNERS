@@ -1,0 +1,8 @@
+# Quem precisa revisar cada parte. O GitHub pede a revisão sozinho quando o PR é aberto.
+/vps/                     @gabrielhpoliveira
+/servidor/                @gabrielhpoliveira
+/ferramentas/publicar.sh  @gabrielhpoliveira
+/.github/                 @gabrielhpoliveira @WindJunior
+/CONTRIBUTING.md          @gabrielhpoliveira @WindJunior
+/ferramentas/gerar_curriculo.py @gabrielhpoliveira @WindJunior
+/site/dados/curriculo.json      @gabrielhpoliveira @WindJunior

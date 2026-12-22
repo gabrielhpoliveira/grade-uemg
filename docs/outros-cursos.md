@@ -20,7 +20,7 @@ Plano para o site atender os 17 cursos presenciais da unidade. A lista, com turn
 
 Cada linha é um PR.
 
-1. `média` Preparar o site para mais de um curso, sem mudar nada para quem usa hoje. Depende do ramo `gabriel/contas` na `main`.
+1. `média` Preparar o site para mais de um curso, sem mudar nada para quem usa hoje.
 2. `média` Fazer `gerar_curriculo.py` e `importar_horario.py` receberem o curso.
 3. `média` Currículo de Engenharia de Produção. É o primeiro porque também é engenharia e tem manhã e noite, como o que já existe.
 4. `pequena` Horário de Engenharia de Produção.
@@ -29,4 +29,4 @@ Cada linha é um PR.
 
 ## Para os dois decidirem
 
-O ramo `junior/ideias-horas-e-organizacao` sugere abrir outros cursos só depois que Engenharia de Computação estiver completa. O Gabriel quer começar já. As etapas 1 a 3 não atrapalham as ideias do Junior, mas a etapa 1 mexe em `site/app.js`, que só uma pessoa muda por vez: combinar antes.
+As [ideias de organização do estudante](equipe/ideias/organizacao-do-estudante.md) sugerem abrir outros cursos só depois que Engenharia de Computação estiver completa. O Gabriel quer começar já. As etapas 1 a 3 não atrapalham as ideias do Junior, mas a etapa 1 mexe em `site/app.js`, que só uma pessoa muda por vez: combinar antes.
