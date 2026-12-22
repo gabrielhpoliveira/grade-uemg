@@ -8,12 +8,14 @@ A pergunta para cada ideia: o site já tem o dado que outro aplicativo não tem?
 ## Vale fazer
 
 ### 1. Faltas `pequena`
+
 Botão "faltei" em cada matéria que está cursando. Mostra quantas aulas ainda dá para perder e avisa quando estiver perto.
 - Regra: 75% de presença, senão reprova.
 - Por que aqui: o site já sabe as matérias, a carga horária e os dias de aula.
 - Confirmar: se a conta é por hora-aula ou por dia, e se atestado abona.
 
 ### 2. Notas `pequena`
+
 Lança as notas e vê quanto falta para passar.
 - Regra: 100 pontos no semestre, passa com 60. Nenhuma avaliação vale mais de 40. De 40 a 59, pode fazer exame especial.
 - Mostra "você precisa de 22 dos 40 pontos que restam".
@@ -21,17 +23,21 @@ Lança as notas e vê quanto falta para passar.
 - Ligação com o que já existe: matéria em risco vira sugestão de "não vou passar" no planejamento do próximo semestre.
 
 ### 3. Provas e trabalhos `média`
+
 Lista de datas por matéria, com as próximas no topo da página inicial.
 - Pode usar a mesma tela das notas: a prova já nasce com o valor em pontos.
 
 ### 4. Levar para o calendário `pequena`
+
 Arquivo `.ics` com as aulas e as provas, para abrir no Google Agenda ou no celular.
 - O calendário do celular já avisa, então o site não precisa mandar notificação.
 
 ### 5. Hoje `média`
+
 Página inicial com as aulas do dia, sala, próxima prova, faltas em risco e horas que faltam. Só faz sentido depois das outras.
 
 ### 6. Caminho até a formatura `média`
+
 Junta matérias, complementares, extensão, estágio e TCC em uma tela, com o semestre previsto para formar.
 - O prazo do curso é de 5 a 9 anos.
 - Por que aqui: o site já calcula o mínimo de semestres.

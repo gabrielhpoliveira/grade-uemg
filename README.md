@@ -29,7 +29,7 @@ A conta (nome, e-mail e senha) guarda o progresso e abre em qualquer aparelho. S
 | `site/` | O site, pronto para publicar |
 | `site/dados/` | Currículo, horários e tabela de atividades em JSON |
 | `servidor/` | Serviço das contas |
-| `ferramentas/` | Importação dos dados, testes, publicação e conferência de ramos |
+| `ferramentas/` | Importação dos dados, testes, publicação e conferências |
 | `docs/` | Roadmap, planos e diário da equipe |
 | `vps/` | O que roda no servidor. Só o dono instala; mudar aqui não muda a VPS sozinho |
 
@@ -39,11 +39,10 @@ A conta (nome, e-mail e senha) guarda o progresso e abre em qualquer aparelho. S
 python ferramentas/servir.py
 ```
 
-Abra http://localhost:5178. Para rodar os testes:
+Abra http://localhost:5178. Para rodar os testes e as conferências:
 
 ```sh
-node --test ferramentas/testes.mjs
-python ferramentas/testar_contas.py
+python ferramentas/conferir.py
 ```
 
 ## Documentação
@@ -52,6 +51,8 @@ python ferramentas/testar_contas.py
 |---|---|
 | [Roadmap](docs/ROADMAP.md) | O que está pronto, em andamento, planejado e em estudo |
 | [Guia da equipe](CONTRIBUTING.md) | Ramos, PRs, testes e cuidados com os dados de quem usa |
+| [Padrão de código](docs/padroes/codigo.md) | Nomes, estilo, segurança e testes |
+| [Padrão de documentação](docs/padroes/documentacao.md) | Onde fica cada documento e como escrever |
 | [Tarefas](docs/equipe/TAREFAS.md) | As próximas tarefas pequenas |
 | [Dados](docs/dados.md) | Atualizar horário e currículo |
 | [Operação](docs/operacao.md) | Publicação, contas e cópia de segurança |

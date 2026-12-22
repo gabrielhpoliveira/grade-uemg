@@ -6,7 +6,7 @@ O que está em andamento aparece nos ramos `gabriel/...` e `junior/...`. A visã
 ## Só o Gabriel
 
 - `pequena` Confirmar que a cópia de segurança roda na VPS: `bash vps/instalar.sh` e `bash vps/baixar-copia.sh`. O diário de 21/12 diz que ainda não tinha sido feito. Fazer antes de divulgar o login para a turma.
-- `pequena` Proteger `main` e `desenvolvimento` no GitHub (Settings, Rules): exigir PR e as verificações `testar` e `ramos`, e proibir push forçado e exclusão. Proteger `publicado` só contra exclusão, porque o Actions precisa de push forçado nele.
+- `pequena` Proteger `main` e `desenvolvimento` no GitHub (Settings, Rules): exigir PR e as verificações `testar`, `ramos` e `estilo`, e proibir push forçado e exclusão. Proteger `publicado` só contra exclusão, porque o Actions precisa de push forçado nele.
 
 ## Próximas
 

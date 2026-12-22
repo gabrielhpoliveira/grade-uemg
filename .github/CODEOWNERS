@@ -4,5 +4,7 @@
 /ferramentas/publicar.sh  @gabrielhpoliveira
 /.github/                 @gabrielhpoliveira @WindJunior
 /CONTRIBUTING.md          @gabrielhpoliveira @WindJunior
+/docs/padroes/            @gabrielhpoliveira @WindJunior
+/ferramentas/conferir_estilo.py @gabrielhpoliveira @WindJunior
 /ferramentas/gerar_curriculo.py @gabrielhpoliveira @WindJunior
 /site/dados/curriculo.json      @gabrielhpoliveira @WindJunior
