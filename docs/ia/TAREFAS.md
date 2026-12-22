@@ -11,5 +11,6 @@ O que está em andamento não aparece aqui, e sim nos ramos `gabriel/...` e `jun
 
 ## Ideias para os dois decidirem
 
-- (ideias do Junior)
+- Junior: [horas complementares com certificados](ideias/horas-e-certificados.md), a partir da aba Atividades do ramo `gabriel/contas`. Começa depois que ele entrar na `main`.
+- Junior: [organização do estudante](ideias/organizacao-do-estudante.md), com faltas e notas primeiro.
 - (ideias do Gabriel)
