@@ -24,4 +24,4 @@
 ## Próximo passo
 
 - Depois de juntar, o Gabriel roda `bash vps/instalar.sh` e `bash vps/baixar-copia.sh`.
-- Tirar a tarefa da cópia de `docs/ia/TAREFAS.md`, que está reservado pelo ramo de ideias do Junior.
+- Tirar a tarefa da cópia de `docs/equipe/TAREFAS.md`, que está reservado pelo ramo de ideias do Junior.

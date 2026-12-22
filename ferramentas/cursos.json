@@ -1,0 +1,127 @@
+{
+ "unidade": "UEMG Divinópolis",
+ "conferidoEm": "2026-12-21",
+ "fonteCursos": "https://www.uemg.br/cursos-divinopolis/graduacao",
+ "fonteHorarios": "https://www.uemg.br/ensino-divinopolis/horarios-de-aula",
+ "cursos": [
+  {
+   "id": "engenharia-computacao",
+   "nome": "Engenharia de Computação",
+   "turnos": ["manhã", "noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/engenharia-da-computacao",
+   "situacao": "no ar"
+  },
+  {
+   "id": "engenharia-producao",
+   "nome": "Engenharia de Produção",
+   "turnos": ["manhã", "noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/engenharia-de-producao",
+   "situacao": "falta"
+  },
+  {
+   "id": "engenharia-civil",
+   "nome": "Engenharia Civil",
+   "turnos": ["manhã", "noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/engenharia-civil",
+   "situacao": "falta"
+  },
+  {
+   "id": "matematica",
+   "nome": "Matemática",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/matematica",
+   "situacao": "falta"
+  },
+  {
+   "id": "quimica",
+   "nome": "Química",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/quimica",
+   "situacao": "falta"
+  },
+  {
+   "id": "engenharia-agronomica",
+   "nome": "Engenharia Agronômica",
+   "turnos": ["integral"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/agronomia",
+   "situacao": "falta"
+  },
+  {
+   "id": "psicologia",
+   "nome": "Psicologia",
+   "turnos": ["integral", "manhã", "noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/psicologia",
+   "situacao": "falta"
+  },
+  {
+   "id": "pedagogia",
+   "nome": "Pedagogia",
+   "turnos": ["manhã", "noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/pedagogia",
+   "situacao": "falta"
+  },
+  {
+   "id": "enfermagem",
+   "nome": "Enfermagem",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/enfermagem",
+   "situacao": "falta"
+  },
+  {
+   "id": "fisioterapia",
+   "nome": "Fisioterapia",
+   "turnos": ["tarde"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/fisioterapia",
+   "situacao": "falta"
+  },
+  {
+   "id": "educacao-fisica",
+   "nome": "Educação Física",
+   "turnos": ["integral", "manhã", "tarde"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/educacao-fisica",
+   "situacao": "falta"
+  },
+  {
+   "id": "ciencias-biologicas",
+   "nome": "Ciências Biológicas",
+   "turnos": ["manhã", "tarde"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/ciencias-biologicas",
+   "situacao": "falta"
+  },
+  {
+   "id": "publicidade-propaganda",
+   "nome": "Comunicação Social: Publicidade e Propaganda",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/comunicao-social-publicidade-e-propaganda",
+   "situacao": "falta"
+  },
+  {
+   "id": "jornalismo",
+   "nome": "Jornalismo",
+   "turnos": ["manhã"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/jornalismo",
+   "situacao": "falta"
+  },
+  {
+   "id": "historia",
+   "nome": "História",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/historia",
+   "situacao": "falta"
+  },
+  {
+   "id": "letras",
+   "nome": "Letras: Português e Inglês",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/letras-portugues-ingles",
+   "situacao": "falta"
+  },
+  {
+   "id": "servico-social",
+   "nome": "Serviço Social",
+   "turnos": ["noite"],
+   "pagina": "https://www.uemg.br/graduacao/cursos2/course/servico-social",
+   "situacao": "falta"
+  }
+ ]
+}
