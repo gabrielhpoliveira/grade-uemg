@@ -14,9 +14,9 @@ async function pega(u) {
   if (!r.ok) throw new Error(u);
   return [u, r];
 }
-async function atualizar() {
+async function atualizar(sempre = false) {
   const nome = await nomeAtual();
-  if (nome !== SEM_VERSAO && await caches.has(nome)) return;
+  if (!sempre && nome !== SEM_VERSAO && await caches.has(nome)) return;
   const semestres = await (await pega('dados/semestres.json'))[1].json();
   const horarios = semestres.map(s => `dados/horario-${s.replace('/', '-')}.json`);
   const prontos = await Promise.all([...ARQUIVOS, ...horarios].map(pega));
@@ -26,13 +26,27 @@ async function atualizar() {
   const velhas = (await caches.keys()).filter(k => k.startsWith(PREFIXO) && k !== nome);
   await Promise.all(velhas.map(k => caches.delete(k)));
 }
+// Ao abrir: se este arquivo mudou, a lista tambem pode ter mudado, e quem baixa e o novo.
+// Se ele saiu do site (publicacao desfeita), larga tudo para ninguem ficar preso na versao antiga
+async function conferir() {
+  const r = await fetch('servico.js', { cache: 'no-store' });
+  if (r.status === 404) {
+    await self.registration.unregister();
+    const minhas = (await caches.keys()).filter(k => k.startsWith(PREFIXO));
+    await Promise.all(minhas.map(k => caches.delete(k)));
+    return;
+  }
+  await self.registration.update();
+  if (self.registration.installing || self.registration.waiting) return;
+  await atualizar();
+}
 async function responder(pedido) {
   const nome = (await caches.keys()).find(k => k.startsWith(PREFIXO));
   const alvo = pedido.mode === 'navigate' ? './' : pedido;
   return (nome && await (await caches.open(nome)).match(alvo, { ignoreSearch: true })) || fetch(pedido);
 }
 
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(atualizar()); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(atualizar(true)); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
@@ -40,5 +54,5 @@ self.addEventListener('fetch', e => {
   if (/\/(api\/|versao\.txt)/.test(u.pathname)) return;
   e.respondWith(responder(e.request));
   // A versao nova aparece na proxima vez que abrir
-  if (e.request.mode === 'navigate') e.waitUntil(atualizar().catch(() => { /* sem internet: fica a guardada */ }));
+  if (e.request.mode === 'navigate') e.waitUntil(conferir().catch(() => { /* sem internet: fica a guardada */ }));
 });
