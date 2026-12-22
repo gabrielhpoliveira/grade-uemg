@@ -14,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --test ferramentas/testes.mjs
+      - run: python3 ferramentas/testar_contas.py
       - run: for f in site/*.js; do node --check "$f"; done
   publicar:
     needs: testar

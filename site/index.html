@@ -21,8 +21,10 @@
     <button role="tab" id="t-grade" aria-controls="grade" data-aba="grade">Grade</button>
     <button role="tab" id="t-plano" aria-controls="plano" data-aba="plano">Próximo semestre</button>
     <button role="tab" id="t-horario" aria-controls="horario" data-aba="horario">Horário</button>
+    <button role="tab" id="t-atividades" aria-controls="atividades" data-aba="atividades">Atividades</button>
   </nav>
   <button class="btn" id="compartilhar">Copiar meu link</button>
+  <button class="btn" id="conta" hidden>Entrar</button>
 </header>
 <noscript><p class="aviso">Este site precisa de JavaScript para calcular a sua grade.</p></noscript>
 <section id="resumo" class="resumo" aria-label="Seu progresso"></section>
@@ -30,9 +32,11 @@
   <section id="grade" role="tabpanel" aria-labelledby="t-grade"></section>
   <section id="plano" role="tabpanel" aria-labelledby="t-plano" hidden></section>
   <section id="horario" role="tabpanel" aria-labelledby="t-horario" hidden></section>
+  <section id="atividades" role="tabpanel" aria-labelledby="t-atividades" hidden></section>
 </main>
 <footer id="rodape"></footer>
 <aside id="detalhe" class="detalhe" aria-label="Detalhes da matéria" hidden></aside>
+<dialog id="janela" aria-label="Sua conta"></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

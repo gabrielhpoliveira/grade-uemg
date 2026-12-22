@@ -12,13 +12,17 @@ Site para alunos da UEMG planejarem o curso: marque o que já fez e veja o que p
 - **Próximo semestre:** montar um plano dentro do limite de créditos, com as matérias que mais destravam no topo.
 - **Horário:** ver a semana com professor e sala, com aviso quando duas aulas batem.
 
-Não tem login. O progresso fica salvo no navegador, e um link leva ele para outro aparelho.
+- **Atividades:** registrar horas complementares e de extensão, com link do certificado, e ver quanto vale pela tabela do PPC.
+- **Turno:** escolher manhã ou noite para ver primeiro as turmas certas.
+
+A conta (nome, e-mail e senha) guarda o progresso e abre em qualquer aparelho. Sem conta, ele fica só no navegador.
 
 ## Como foi feito
 
 - **Site:** HTML, CSS e JavaScript puro, sem framework e sem build.
 - **Dados:** scripts em Python que geram o currículo a partir do PPC e leem os horários dos PDFs da universidade.
-- **Testes:** `node:test`, cobrindo pré-requisitos, conflitos de horário e a consistência dos dados.
+- **Contas:** Python e SQLite, sem dependências, em `servidor/contas.py`.
+- **Testes:** `node:test` e `unittest`, cobrindo pré-requisitos, conflitos de horário e a consistência dos dados.
 - **Hospedagem:** VPS própria com Caddy e HTTPS automático.
 
 | Pasta | Conteúdo |
@@ -31,13 +35,14 @@ Não tem login. O progresso fica salvo no navegador, e um link leva ele para out
 ## Rodar no computador
 
 ```sh
-python -m http.server 5178 --bind 127.0.0.1 --directory site
+python ferramentas/servir.py
 ```
 
 Abra http://localhost:5178. Para rodar os testes:
 
 ```sh
 node --test ferramentas/testes.mjs
+python ferramentas/testar_contas.py
 ```
 
 ## Mudar o site
@@ -49,6 +54,16 @@ Tudo que entra na `main` vai para o ar sozinho, em cerca de 2 minutos:
 3. Se passarem, a VPS busca a versão nova. O commit que está no ar aparece em [versao.txt](https://grade.gabrielhpo.duckdns.org/versao.txt).
 
 Só o conteúdo de `site/` é publicado. Para voltar atrás, reverta o commit. Antes de editar no computador, rode `git pull`.
+
+## Contas na VPS
+
+`servidor/` e `vps/` não vão para o ar com o push: rode `bash vps/instalar.sh` e, se `vps/bloco-caddy.txt` mudou, atualize o bloco no Caddyfile. O banco fica em `/var/lib/grade-contas`.
+
+O site não envia e-mail. Se alguém esquecer a senha, confirme que é a pessoa e gere um link (vale uma vez, por 48 horas):
+
+```sh
+ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py link EMAIL
+```
 
 ## Atualizar o horário do semestre
 

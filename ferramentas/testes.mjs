@@ -30,3 +30,24 @@ test('minimo de semestres', () => {
   const r = L.minimoSemestres(ix, { ...ate(8) }, '2027/1'); assert.equal(r.semestres, 3);
 });
 test('toda disciplina do horario existe', () => h.turmas.forEach(t => assert.ok(t.disciplina === 'OP' || ix.has(t.disciplina))));
+const tab = le('atividades.json'), conta = l => L.contarHoras(tab, l.map(([tipo, horas], id) => ({ id, tipo, horas })));
+test('horas: percentual e limite do tipo', () => {
+  assert.deepEqual(conta([['e6', 10], ['e6', 10]]).vale, { 0: 8, 1: 2 }); // 80% ate 10 h
+  assert.equal(conta([['p2', 2]]).ac, 20); assert.equal(conta([['x6', 10]]).ext, 7); assert.equal(conta([]).ac, 0);
+});
+test('horas: cada modalidade vale no maximo 90 h', () => {
+  const r = conta([['n1', 100], ['n2', 100], ['n3', 100], ['v1', 30]]);
+  assert.equal(r.noGrupo.ens, 90); assert.equal(r.ac, 120); assert.equal(r.ext, 0);
+});
+test('tabela de atividades consistente', () => {
+  assert.equal(new Set(tab.tipos.map(t => t.id)).size, tab.tipos.length);
+  tab.tipos.forEach(t => assert.ok(tab.grupos.some(g => g.id === t.grupo) && t.pct > 0 && t.pct <= 100, t.id));
+});
+test('link: so endereco da web', () => {
+  assert.equal(L.linkSeguro('drive.google.com/x'), 'https://drive.google.com/x'); assert.equal(L.linkSeguro('http://a.com'), 'http://a.com/');
+  for (const s of ['javascript:alert(1)', ' JaVaScRiPt:alert(1)', 'data:text/html,x', 'java\nscript:alert(1)', 'nada', '', null]) assert.equal(L.linkSeguro(s), '', String(s));
+});
+test('manha e noite tem as mesmas materias no horario (fora estagio e optativa)', () => {
+  const de = t => [...new Set(h.turmas.filter(x => x.turno === t && x.disciplina !== 'OP' && x.disciplina !== 59).map(x => x.disciplina))].sort((a, b) => a - b);
+  assert.deepEqual(de('matutino'), de('noturno'));
+});
