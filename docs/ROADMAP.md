@@ -19,13 +19,13 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
 | Conta | Guardar o progresso e abrir em outro aparelho, ou usar sem conta |
 
-Por trás: testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.
+Por trás: ramos organizados, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.
 
 ## Em andamento
 
 | O quê | Situação |
 |---|---|
-| Organização do repositório | Ramos, verificações em cada PR e documentação, no ramo `junior/organizacao-do-repositorio` |
+| Padrões do projeto | Padrão de código e de documentação, com verificação em cada PR, no ramo `junior/padroes-do-projeto` |
 | Horas e certificados | Ideia escrita e conferida com o PPC. Falta programar |
 | Organização do estudante | Ideia escrita. Falta programar |
 | Outros cursos | Lista dos 17 cursos e plano prontos. Falta preparar o site e ler os PPCs |

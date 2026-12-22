@@ -9,6 +9,7 @@
 ## Antes de juntar
 
 - [ ] O destino é `desenvolvimento` (ou `main`, só para publicar ou para correção urgente)
+- [ ] `python ferramentas/conferir.py` terminou com "Pode enviar."
 - [ ] O diário está completo e `docs/equipe/TAREFAS.md` e `docs/ROADMAP.md` estão em dia
 - [ ] Os avisos da verificação `ramos` foram lidos e combinados com a outra pessoa
 - [ ] Quem já usa o site não perde progresso (chave do navegador, link `#g=` e números das matérias)

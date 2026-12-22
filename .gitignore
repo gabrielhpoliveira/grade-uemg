@@ -8,6 +8,7 @@ __pycache__/
 /.*
 !/.gitignore
 !/.gitattributes
+!/.editorconfig
 !/.github/
 /*.md
 !/README.md

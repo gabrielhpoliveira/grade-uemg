@@ -25,7 +25,7 @@ class Ramos(unittest.TestCase):
 
     def ramo(self, nome, de, arquivos):
         if de: self.git("checkout", "-q", "--detach", f"origin/{de}")
-        for f, t in arquivos.items(): Path(f).write_text(t)
+        for f, t in arquivos.items(): Path(f).write_text(t, encoding="utf-8")
         self.git("add", "."); self.git("commit", "-q", "-m", nome)
         self.git("update-ref", f"refs/remotes/origin/{nome}", "HEAD")
 
@@ -41,7 +41,9 @@ class Ramos(unittest.TestCase):
     def test_conflito_com_o_destino_e_erro(self):
         self.git("branch", "velho")
         self.ramo("desenvolvimento", "desenvolvimento", {"b.txt": "novo\n"})
-        self.git("checkout", "-q", "velho"); Path("b.txt").write_text("meu\n"); self.git("commit", "-qam", "meu")
+        self.git("checkout", "-q", "velho")
+        Path("b.txt").write_text("meu\n", encoding="utf-8")
+        self.git("commit", "-qam", "meu")
         self.assertIn("b.txt", R.conferir("junior/meu", "desenvolvimento")[0][0])
 
     def test_ramo_ja_juntado(self):

@@ -1,0 +1,21 @@
+# Confere os padroes de docs/padroes/: codigo, documentos e mensagens de commit.
+# As mesmas regras rodam no computador com: python ferramentas/conferir.py
+name: Conferir estilo
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions: { contents: read }
+concurrency: { group: "estilo-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  estilo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}" }
+      - run: python3 ferramentas/testar_estilo.py
+      # Ao publicar, os commits ja foram conferidos no PR de cada um
+      - run: python3 ferramentas/conferir_estilo.py --destino "$DESTINO" $EXTRA
+        env:
+          DESTINO: ${{ github.base_ref }}
+          EXTRA: ${{ github.head_ref == 'desenvolvimento' && '--sem-commits' || '' }}
