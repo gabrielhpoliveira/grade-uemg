@@ -2,3 +2,4 @@ fontes/
 .claude/
 __pycache__/
 *.pyc
+.local/
