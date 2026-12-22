@@ -129,6 +129,15 @@ dialog::backdrop{background:#00000080}
 .lista small{display:block;color:var(--suave);font-size:13px}
 .lista .cr{font-size:13px;font-variant-numeric:tabular-nums;color:var(--suave);white-space:nowrap}
 .lista select{font-size:13px;width:100%;order:3}
+.montar .lista>li{align-items:center;flex-wrap:nowrap}
+.montar .oque{min-width:0}
+.opcao{display:inline-flex;gap:12px;align-items:center;padding:12px 0;cursor:pointer}
+.opcao input{width:19px;height:19px;margin:0;accent-color:var(--acento)}
+.recado{border-left:2px solid var(--acento);padding-left:12px;max-width:68ch}
+.nao-cabe{display:block;color:var(--erro)}
+.prazo{justify-items:start;margin-bottom:12px}
+.campo.prazo select{width:auto;max-width:100%}
+.bloco>.dica{margin-top:12px}
 .mini,.dias{display:none}
 .lado{position:sticky;top:16px;background:var(--placa);border:1px solid var(--linha);border-radius:12px;padding:20px;display:grid;gap:12px}
 .lado .total{font:500 32px/1 var(--num);font-variant-numeric:tabular-nums}

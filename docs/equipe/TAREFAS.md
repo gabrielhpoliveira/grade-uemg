@@ -13,9 +13,10 @@ O que está em andamento aparece nos ramos `gabriel/...` e `junior/...`. A visã
 - `pequena` Passar a aba Atividades de `site/app.js` para `site/atividades.js`, sem mudar nada na tela. Libera os dois para trabalharem ao mesmo tempo.
 - `pequena` Mostrar o caminho da conta em cada atividade: horas feitas, percentual, limite e quanto vale.
 - `pequena` Avisar o que falta nas horas: modalidade vazia, atividade sem certificado e limite atingido.
-- `pequena` `site/app.js`: os números dos estágios (52, 59 e 65) estão fixos no código do plano. Levar essa regra para os dados do currículo, com teste.
+- `pequena` `ferramentas/conferir.py` e `.github/`: `node --check` não vê erro de sintaxe em arquivo com `import`. O teste em `testes.mjs` já cobre; trocar ou tirar a etapa.
+- `pequena` Montar para mim: filtro "não posso neste horário", por dia e período.
 - `média` Anexar certificados (PDF e foto) guardados só no aparelho do aluno, com cópia para baixar. Nada vai para a VPS.
-- `média` Importar o horário de 2027/1 quando a UEMG publicar os PDFs. Conferir com o PDF, célula por célula.
+- `média` Importar o horário de 2027/1 quando a UEMG publicar os PDFs. Conferir com o PDF, célula por célula. O montador passa a conferir choque sozinho.
 
 ## Perguntar à coordenação
 
