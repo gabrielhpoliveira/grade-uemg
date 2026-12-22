@@ -10,6 +10,8 @@ Site para alunos da UEMG planejarem o curso: marque o que já fez e veja o que p
 
 - **Grade:** marcar matérias como feitas ou cursando e ver na hora o que foi liberado. Ao abrir uma matéria, aparece a cadeia de pré-requisitos dela.
 - **Próximo semestre:** montar um plano dentro do limite de créditos, com as matérias que mais destravam no topo.
+- **Montar para mim:** receber um semestre sem choque para ficar em dia, pegar o máximo ou completar o que já escolheu.
+- **Até a formatura:** escolher quando quer terminar e ver um caminho semestre a semestre.
 - **Horário:** ver a semana com professor e sala, com aviso quando duas aulas batem.
 - **Atividades:** registrar horas complementares e de extensão, com link do certificado, e ver quanto vale pela tabela do PPC.
 - **Turno:** escolher manhã ou noite para ver primeiro as turmas certas.

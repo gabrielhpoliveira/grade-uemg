@@ -13,6 +13,8 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Grade | Marcar matérias como feitas ou cursando e ver o que está liberado e o que está travado |
 | Pré-requisitos | Abrir uma matéria e ver tudo que ela pede e tudo que ela libera |
 | Próximo semestre | Montar um plano dentro do limite de créditos, com as que mais destravam primeiro |
+| Montar o semestre | Receber um plano sem choque para ficar em dia, pegar o máximo ou completar o que já marcou |
+| Até a formatura | Escolher o prazo e ver um caminho semestre a semestre, com a menor carga encontrada |
 | Dependência | Desmarcar as que não vai passar e ver o que trava e o que ainda dá para cursar |
 | Previsão | Ver o mínimo de semestres que faltam |
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |
@@ -37,7 +39,6 @@ Por trás: ramos organizados, padrões de código e de documentação, testes au
 - [ ] `pequena` Proteger `main` e `desenvolvimento` no GitHub
 - [ ] `pequena` Confirmar a cópia de segurança na VPS
 - [ ] `pequena` Separar a aba Atividades em um arquivo próprio
-- [ ] `pequena` Levar a regra dos estágios para os dados do currículo
 
 Pronta quando os dois conseguem mexer em abas diferentes sem conflito e o login pode ser divulgado.
 
@@ -60,12 +61,10 @@ Pronta quando um aluno com 150 h, mas com uma exigência em aberto, vê que aind
 
 ### Etapa 3. Dependências sem prejuízo
 
-O site já mostra o que trava e o que está liberado. Falta sugerir o que fazer com isso.
+O site já mostra o que trava, sugere um semestre e um caminho até a formatura. Falta explicar e comparar.
 
-- [ ] `média` Sugerir um plano para o próximo semestre: matérias liberadas, sem choque de horário, dentro dos créditos e com as que mais destravam primeiro
 - [ ] `pequena` Explicar cada sugestão: "entra no lugar de Cálculo III, que ficou travada"
 - [ ] `média` Comparar dois cenários, "passei" e "não passei", com a previsão de formatura de cada um
-- [ ] `grande` Planejar vários semestres até a formatura
 
 Pronta quando quem ficou com dependência em Cálculo II recebe um semestre montado, sem choque, e sabe quanto isso atrasa o curso.
 
