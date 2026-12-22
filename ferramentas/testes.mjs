@@ -1,6 +1,7 @@
 // node --test ferramentas/testes.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as L from '../site/logica.js';
+import * as O from '../site/offline.js';
 const le = f => JSON.parse(fs.readFileSync(new URL('../site/dados/' + f, import.meta.url)));
 const cur = le('curriculo.json'), h = le('horario-2026-2.json'), ix = L.indexar(cur);
 const ate = p => Object.fromEntries(cur.disciplinas.filter(d => d.periodo <= p).map(d => [d.id, 'feita']));
@@ -50,4 +51,33 @@ test('link: so endereco da web', () => {
 test('manha e noite tem as mesmas materias no horario (fora estagio e optativa)', () => {
   const de = t => [...new Set(h.turmas.filter(x => x.turno === t && x.disciplina !== 'OP' && x.disciplina !== 59).map(x => x.disciplina))].sort((a, b) => a - b);
   assert.deepEqual(de('matutino'), de('noturno'));
+});
+const SITE = new URL('../site/', import.meta.url), texto = f => fs.readFileSync(new URL(f, SITE), 'utf8');
+test('arquivo sem internet leva tudo dentro e nao se conecta a nada', () => {
+  const s = O.montarArquivo({
+    html: texto('index.html'), css: texto('estilo.css'), icone: texto('icone.svg'),
+    modulos: Object.fromEntries(O.MODULOS.map(m => [m, texto(m)])), dados: { arquivos: { a: '</script>' } },
+  });
+  assert.ok(!/(src|href)="(?!data:|https:)[^"#]/.test(s), 'sobrou arquivo de fora');
+  assert.match(s, /default-src 'none'/); assert.doesNotMatch(s, /connect-src/);
+  const bloco = id => JSON.parse(s.match(new RegExp(`<script type="[^"]*${id}[^>]*>(.*?)</script>`))[1]);
+  assert.equal(bloco('json').arquivos.a, '</script>');
+  const { imports } = bloco('importmap');
+  for (const u of Object.values(imports)) {
+    for (const [, m] of decodeURIComponent(u).matchAll(/^import .* from '(.*)'/gm)) assert.ok(imports[m], m);
+  }
+});
+test('copia do progresso vai e volta', () => {
+  const p = { st: { 1: 'feita' }, atual: '2026/2' };
+  assert.deepEqual(O.lerCopia(O.criarCopia(p, 'x', '2026-12-22')), p);
+  for (const s of ['', 'oi', '[]', 'null', '{"tipo":"outra","progresso":{}}', '{"tipo":"copia-grade-uemg"}'])
+    assert.equal(O.lerCopia(s), null, s);
+});
+test('celular sem internet: a lista tem todos os arquivos do site', () => {
+  const lista = texto('servico.js').match(/ARQUIVOS = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1));
+  const todos = fs.readdirSync(SITE, { recursive: true, withFileTypes: true }).filter(f => f.isFile())
+    .map(f => f.name).filter(f => !/^(index\.html|servico\.js|horario-.*)$/.test(f));
+  assert.deepEqual(lista.filter(f => f !== './').map(f => f.split('/').pop()).sort(), todos.sort());
+  const importados = O.MODULOS.flatMap(m => [...texto(m).matchAll(/^import .* from '\.\/(.*)'/gm)].map(x => x[1]));
+  assert.ok(importados.every(m => O.MODULOS.includes(m)));
 });

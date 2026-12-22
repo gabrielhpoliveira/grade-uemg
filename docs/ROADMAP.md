@@ -18,14 +18,14 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |
 | Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
 | Conta | Guardar o progresso e abrir em outro aparelho, ou usar sem conta |
+| Sem internet | Usar em um arquivo no computador ou instalado no celular, com cópia do progresso em JSON |
 
-Por trás: ramos organizados, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.
+Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.
 
 ## Em andamento
 
 | O quê | Situação |
 |---|---|
-| Padrões do projeto | Padrão de código e de documentação, com verificação em cada PR, no ramo `junior/padroes-do-projeto` |
 | Horas e certificados | Ideia escrita e conferida com o PPC. Falta programar |
 | Organização do estudante | Ideia escrita. Falta programar |
 | Outros cursos | Lista dos 17 cursos e plano prontos. Falta preparar o site e ler os PPCs |
@@ -53,7 +53,7 @@ Detalhes em [horas e certificados](equipe/ideias/horas-e-certificados.md).
 - [ ] `pequena` Semestre de entrada e aviso de atividade anterior ao curso
 - [ ] `média` Ficha preenchida para imprimir
 - [ ] `pequena` Simulador e sugestão de tipos com espaço
-- [ ] `grande` Anexar o certificado na conta, se os dois concordarem
+- [ ] `média` Anexar o certificado só no aparelho do aluno, sem enviar para a VPS
 - [ ] `média` Baixar todos os certificados em um arquivo
 
 Pronta quando um aluno com 150 h, mas com uma exigência em aberto, vê que ainda não terminou e o que falta.
@@ -101,7 +101,7 @@ Detalhes em [outros cursos](outros-cursos.md).
 | Decisão | Quem | O que depende dela |
 |---|---|---|
 | Outros cursos começam já ou depois de Engenharia de Computação ficar completa? O Gabriel prefere já; a ideia do Junior era depois | Os dois | A ordem das etapas 2 a 5. A ordem acima é uma proposta |
-| O certificado pode ficar guardado na VPS? | Gabriel | Anexo de certificados |
+| Guardar o certificado só no aparelho do aluno? O Gabriel não quer PDF de aluno na VPS | Os dois | Anexo de certificados |
 | `ferramentas/publicar.sh` envia direto para a `main` e deixa de funcionar com a proteção. Remover ou mudar para só acompanhar a publicação? | Gabriel | Proteção da `main` |
 | São duas ou três modalidades obrigatórias nas complementares? | Coordenação | Avisos do que falta |
 | Como o exame especial entra na nota final? | Coordenação | Notas |
@@ -115,10 +115,8 @@ Sugestões, sem compromisso. Uma ideia sobe para "Planejado" quando os dois conc
 | Alerta de matéria que só abre uma vez por ano | Reprovar nela custa um ano, e o aluno costuma descobrir tarde | `pequena` |
 | Filtro "não posso neste horário" | Quem trabalha ou depende de ônibus monta só o que consegue frequentar | `média` |
 | Imprimir ou salvar o plano em PDF | Levar pronto para a matrícula ou para a conversa com a coordenação | `pequena` |
-| Funcionar sem internet, instalado no celular | Ver sala e horário no campus com sinal ruim | `média` |
 | Equivalência entre matérias de cursos diferentes | Mais opções para quem tem dependência. Precisa de fonte oficial | `grande` |
 | Aviso quando sair o horário novo | O aluno volta ao site na hora de planejar | `média` |
-| Baixar e importar todos os próprios dados | Segurança para quem usa sem conta | `pequena` |
 | Botão "achei um erro nos dados" | Os alunos ajudam a corrigir sala, professor e pré-requisito | `pequena` |
 | Página de estágio e TCC | Prazos, documentos e etapas do PPC em um lugar só | `média` |
 | Revisão de acessibilidade | Uso com leitor de tela, teclado e contraste alto | `média` |
