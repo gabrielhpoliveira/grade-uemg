@@ -23,6 +23,7 @@
 
 - Testes novos em `ferramentas/testes.mjs`.
 - No Edge do computador: arquivo aberto direto do disco guardou o progresso depois de recarregar, e a conexão com outro site foi bloqueada. O site guardado abriu com o servidor desligado.
+- Com as travas de segurança do site no ar, simulando as publicações: quem já usa mantém o progresso, quem instalou recebe a versão nova com arquivo novo, e desfazer a publicação não prende ninguém na versão antiga.
 - Cópia: baixar, abrir, desfazer e recusar arquivo errado.
 - Não foi testado em um celular de verdade, nem no Safari e no Firefox.
 
