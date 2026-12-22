@@ -26,7 +26,8 @@ def arquivos(destino, ramo):
 
 def conflitos(a, b):
     """Junta os dois so na memoria e devolve os arquivos em conflito."""
-    codigo, linhas = git("-c", "core.quotepath=off", "merge-tree", "--write-tree", "--name-only", "--no-messages", a, b, ok=(0, 1))
+    codigo, linhas = git("-c", "core.quotepath=off", "merge-tree", "--write-tree", "--name-only", "--no-messages",
+                         a, b, ok=(0, 1))
     return sorted({x for x in linhas[1:] if x}) if codigo else []
 
 
@@ -36,7 +37,8 @@ def erro_de_nome(ramo, destino):
     if not NOME.fullmatch(ramo):
         return f'O ramo "{ramo}" deve se chamar junior/tema-curto ou gabriel/tema-curto, sem acento nem maiúscula.'
     if destino == "main" and not URGENTE.fullmatch(ramo):
-        return "Só desenvolvimento ou um ramo pessoa/urgente-tema entra na main. Mude o destino do PR para desenvolvimento."
+        return ("Só desenvolvimento ou um ramo pessoa/urgente-tema entra na main. "
+                "Mude o destino do PR para desenvolvimento.")
     return None
 
 
@@ -72,7 +74,8 @@ def main():
     a = p.parse_args()
     erros, avisos, juntados = conferir(a.ramo or git("branch", "--show-current")[1][0], a.destino)
     no_github = os.environ.get("GITHUB_ACTIONS") == "true"
-    for tipo, rotulo, itens in (("error", "ERRO", erros), ("warning", "AVISO", avisos), ("notice", "JÁ JUNTADO, pode apagar", juntados)):
+    for tipo, rotulo, itens in (("error", "ERRO", erros), ("warning", "AVISO", avisos),
+                                ("notice", "JÁ JUNTADO, pode apagar", juntados)):
         for i in itens:
             print(f"::{tipo}::{i if tipo != 'notice' else rotulo + ': ' + i}" if no_github else f"{rotulo}: {i}")
     if not erros and not avisos:
