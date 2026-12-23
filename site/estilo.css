@@ -119,6 +119,13 @@ dialog::backdrop{background:#00000080}
 .arquivo:focus-within{outline:2px solid var(--acento);outline-offset:2px}
 .btn.perigo{color:var(--erro);border-color:var(--erro)}
 
+.barra-arquivos{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px}
+.filtros input{color:var(--tinta);font-size:15px;background:var(--placa);padding:8px;min-height:40px}
+.filtros input{border:1px solid var(--linha);border-radius:8px}
+.lado .arquivo{text-align:center}
+.barra-arquivos select{max-width:220px}
+#arquivos .lista label{flex:1 1 260px}
+
 .duas{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
 .bloco{margin-bottom:32px}
 .bloco>p{margin:4px 0 12px;max-width:68ch}
@@ -184,7 +191,7 @@ body.com-detalhe{padding-bottom:340px}
 @media (max-width:900px){
   .topo,.resumo,main,footer{padding-inline:16px}
   .topo{padding-block:14px;column-gap:8px}
-  .abas{order:3;width:100%;margin:0;overflow-x:auto}.abas button{flex:auto;padding:8px 6px;font-size:14px;white-space:nowrap}
+  .abas{order:3;width:100%;margin:0;flex-wrap:wrap}.abas button{flex:auto;padding:8px 6px;font-size:14px;white-space:nowrap}
   .turno{margin-left:0}.metas{gap:24px}
   .titulo{margin-right:auto}.titulo h1{font-size:18px}
   .topo .btn{padding-inline:10px;font-size:14px}

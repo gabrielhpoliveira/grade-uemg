@@ -23,6 +23,7 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
 | Conta | Guardar o progresso e abrir em outro aparelho, ou usar sem conta. A senha nova por e-mail está pronta e falta ligar na VPS |
 | Privacidade | Ler o que o site guarda e os termos, baixar os próprios dados e apagar a conta |
+| Arquivos | Guardar certificados, provas e trabalhos só no aparelho, classificar, filtrar por data e matéria, imprimir a lista e levar tudo em um ZIP |
 | Sem internet | Usar em um arquivo no computador ou instalado no celular, com cópia do progresso em JSON |
 
 Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas.
@@ -57,8 +58,8 @@ Detalhes em [horas e certificados](equipe/ideias/horas-e-certificados.md).
 - [ ] `pequena` Semestre de entrada e aviso de atividade anterior ao curso
 - [ ] `média` Ficha preenchida para imprimir
 - [ ] `pequena` Simulador e sugestão de tipos com espaço
-- [ ] `média` Anexar o certificado só no aparelho do aluno, sem enviar para a VPS
-- [ ] `média` Baixar todos os certificados em um arquivo
+- [x] `média` Anexar o certificado só no aparelho do aluno, sem enviar para a VPS
+- [x] `média` Baixar todos os certificados em um arquivo
 
 Pronta quando um aluno com 150 h, mas com uma exigência em aberto, vê que ainda não terminou e o que falta.
 
@@ -103,7 +104,6 @@ Detalhes em [outros cursos](outros-cursos.md).
 | Decisão | Quem | O que depende dela |
 |---|---|---|
 | Outros cursos começam já ou depois de Engenharia de Computação ficar completa? O Gabriel prefere já; a ideia do Junior era depois | Os dois | A ordem das etapas 2 a 5. A ordem acima é uma proposta |
-| Guardar o certificado só no aparelho do aluno? O Gabriel não quer PDF de aluno na VPS | Os dois | Anexo de certificados |
 | `ferramentas/publicar.sh` envia direto para a `main` e deixa de funcionar com a proteção. Remover ou mudar para só acompanhar a publicação? | Gabriel | Proteção da `main` |
 | São duas ou três modalidades obrigatórias nas complementares? | Coordenação | Avisos do que falta |
 | Como o exame especial entra na nota final? | Coordenação | Notas |

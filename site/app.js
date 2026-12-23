@@ -3,6 +3,7 @@ import { conta, guardar, iniciar } from './conta.js';
 import * as O from './offline.js';
 import { TEXTOS, janelaTexto } from './textos.js';
 import { montarRelatorio } from './relatorio.js';
+import { ACOES_ARQUIVOS, iniciarArquivos, pintarArquivos } from './arquivos.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -527,6 +528,7 @@ function pintar() {
   if (aba === 'plano') { pintarPlano(); document.querySelectorAll('#plano details').forEach(d => { d.open = abertos.includes(d.querySelector('summary').textContent.split('(')[0]); }); }
   if (aba === 'horario') pintarHorario();
   if (aba === 'atividades') pintarAtividades();
+  if (aba === 'arquivos') pintarArquivos();
   pintarDetalhe();
   if (aba === 'grade') focar(alvo);
   if (sel) $(sel)?.focus({ preventScroll: true });
@@ -571,6 +573,7 @@ document.addEventListener('click', e => {
       try { await O.baixarSite(dados); $('#offline').close(); toast('Arquivo baixado. Abra com dois cliques.'); }
       catch { $('#offline').close(); toast('Não deu para baixar. Confira a internet e tente de novo.'); }
     },
+    ...ACOES_ARQUIVOS,
     texto: () => abrirTexto(b.dataset.texto),
     imprimir,
     vercaminho: () => { destino = alvo; irAba('plano'); $('#destino')?.scrollIntoView({ block: 'start' }); },
@@ -599,7 +602,7 @@ document.addEventListener('click', e => {
       scrollTo({ top: 0, behavior: 'smooth' });
     },
   }[b.dataset.acao];
-  f?.();
+  f?.(b);
 });
 async function abrirCopia(campo) {
   const [f] = campo.files, p = f && f.size < 2e6 ? O.lerCopia(await f.text()) : null;
@@ -703,6 +706,7 @@ try {
       <button class="link" data-acao="texto" data-texto="termos">Termos de uso</button></p>`;
   if (embutido) { conta.existe = false; $('#b-offline').textContent = 'Guardar cópia'; } else O.prepararCelular();
   pintar();
+  iniciarArquivos({ esc, toast, materias: () => cur.disciplinas });
   if (!embutido) await iniciar(ponte);
   if (location.hash.startsWith('#g=')) { lerLink(); pintar(); }
   abrirPeloEndereco();

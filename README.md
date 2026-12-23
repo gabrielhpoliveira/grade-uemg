@@ -8,6 +8,8 @@ Site para alunos da UEMG Divinópolis planejarem o curso. Você marca as matéri
 
 Para a matrícula, ele monta um semestre sem choque de horário ou completa o que você já escolheu, dentro do limite de créditos. Também estima um caminho até a formatura e soma as horas complementares e de extensão pela tabela do PPC.
 
+A aba Arquivos guarda certificados, provas e trabalhos só no aparelho, com filtros e um ZIP para entregar ou levar para outro lugar.
+
 Dá para usar sem conta: o progresso fica no seu navegador. A conta serve para abrir o mesmo progresso em outro aparelho. O botão "Usar sem internet" baixa o site em um arquivo para o computador e mostra como instalar no celular.
 
 Por enquanto só atende Engenharia de Computação. Os outros cursos de Divinópolis estão [no plano](docs/outros-cursos.md).

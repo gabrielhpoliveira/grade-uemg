@@ -4,6 +4,9 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import * as L from '../site/logica.js';
 import * as O from '../site/offline.js';
 import * as R from '../site/relatorio.js';
+import * as A from '../site/arquivos.js';
+import { crc32, criarZip, lerZip } from '../site/zip.js';
+import { deflateRawSync } from 'node:zlib';
 const le = f => JSON.parse(fs.readFileSync(new URL('../site/dados/' + f, import.meta.url)));
 const cur = le('curriculo.json'), h = le('horario-2026-2.json'), ix = L.indexar(cur);
 const ate = p => Object.fromEntries(cur.disciplinas.filter(d => d.periodo <= p).map(d => [d.id, 'feita']));
@@ -225,4 +228,58 @@ test('comparar: repetir nunca parece mais rapido que passar', () => {
       assert.ok(r.atraso >= 0, `${id}: ${r.atraso}`);
     }
   }
+});
+
+// ---------- arquivos no aparelho ----------
+const arq = (id, mais) => ({
+  ...A.limparArquivo({ id: `arquivo-${id}`, nome: `${id}.pdf`, ...mais }), blob: new Blob([id]),
+});
+const TRES = [
+  arq('a', { titulo: 'Semana da Computação', classe: 'certificado', data: '2026-05-10' }),
+  arq('b', { titulo: 'Prova de Cálculo', classe: 'prova', data: '2026-09-01', materia: 9 }),
+  arq('c', { titulo: 'Sem data' }),
+];
+const ids = f => A.filtrar(TRES, f).map(a => a.id.slice(-1)).join('');
+test('arquivos: filtra por texto sem acento, classificacao, materia e datas', () => {
+  assert.equal(ids({}), 'bac'); assert.equal(ids({ busca: 'computacao SEMANA' }), 'a');
+  assert.equal(ids({ classe: 'prova' }), 'b');
+  assert.equal(ids({ materia: 9 }), 'b'); assert.equal(ids({ de: '2026-05-10', ate: '2026-05-10' }), 'a');
+  assert.equal(ids({ ate: '2026-12-31' }), 'ba'); assert.equal(ids({ ordem: 'antigos' }), 'abc');
+});
+test('arquivos: o que veio de fora e limpo, e so PDF e imagem abrem', () => {
+  const a = A.limparArquivo({ id: 'arquivo-x', nome: 'x.pdf', classe: 'constructor', materia: '1', data: 'ontem' });
+  const certo = { id: 'arquivo-x', nome: 'x.pdf', titulo: 'x.pdf', classe: 'outro', materia: 0, data: '', nota: '' };
+  assert.deepEqual(a, certo);
+  assert.equal(A.limparArquivo({ id: '"><b>aaaa', nome: 'x' }), null); assert.equal(A.limparArquivo(null), null);
+  for (const n of ['x.html', 'x.svg', 'x.pdf.html', 'x']) assert.equal(A.tipoSeguro(n), 'application/octet-stream', n);
+  assert.equal(A.tipoSeguro('X.PDF'), 'application/pdf');
+  assert.equal(A.adivinharClasse('Declaração.pdf'), 'certificado');
+});
+test('arquivos: nome no ZIP nao sai da pasta nem se repete', () => {
+  const titulos = { a: '../../fora', b: 'Nota', c: 'nota.pdf' };
+  const n = A.nomearNoPacote(Object.entries(titulos).map(([i, titulo]) => arq(i, { titulo })));
+  assert.deepEqual(n, ['Outro/fora.pdf', 'Outro/Nota.pdf', 'Outro/nota (2).pdf']);
+});
+test('arquivos: a lista para o Excel nao vira formula', () => {
+  const lista = A.montarLista([arq('a', { titulo: '=1+1', nota: 'diz "oi"' })], () => '');
+  assert.match(lista, /"'=1\+1";.*"diz ""oi"""/);
+});
+test('arquivos: o ZIP vai e volta, sem repetir o que ja existe', async () => {
+  const zip = await A.montarPacote(TRES, () => 'Cálculo II'), r = await A.lerPacote(zip);
+  assert.deepEqual(r.itens.map(A.limparArquivo), TRES.map(A.limparArquivo));
+  assert.equal(await r.itens[1].blob.text(), 'b'); assert.equal(r.ruins, 0);
+  const de = await A.lerPacote(zip, new Set(['arquivo-a'])); assert.equal(de.itens.length, 2);
+  assert.equal(de.repetidos, 1); assert.equal(await A.lerPacote(new Blob(['oi'])), null);
+  assert.equal(await A.lerPacote(await criarZip([['a', 'b']])), null);
+  assert.equal(await A.lerPacote(zip.slice(0, zip.size - 30)), null);
+});
+test('zip: le item comprimido e recusa item estragado', async () => {
+  const texto = 'grade '.repeat(500), cru = deflateRawSync(texto);
+  const z = Buffer.from(await (await criarZip([['a', cru]])).arrayBuffer());
+  const indice = z.length - 22 - 47; // troca o metodo, o tamanho e o codigo de conferencia no indice
+  z.writeUInt16LE(8, indice + 10); z.writeUInt32LE(crc32(Buffer.from(texto)), indice + 16);
+  z.writeUInt32LE(texto.length, indice + 24);
+  assert.equal(new TextDecoder().decode(await (await lerZip(new Blob([z]))).get('a')()), texto);
+  z.writeUInt32LE(texto.length - 1, indice + 24);
+  await assert.rejects((await lerZip(new Blob([z]))).get('a')());
 });

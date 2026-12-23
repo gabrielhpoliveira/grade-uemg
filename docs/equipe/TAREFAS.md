@@ -16,7 +16,7 @@ O que está em andamento aparece nos ramos `gabriel/...` e `junior/...`. A visã
 - `pequena` Avisar o que falta nas horas: modalidade vazia, atividade sem certificado e limite atingido.
 - `pequena` `ferramentas/conferir.py` e `.github/`: `node --check` não vê erro de sintaxe em arquivo com `import`. O teste em `testes.mjs` já cobre; trocar ou tirar a etapa.
 - `pequena` Montar para mim: filtro "não posso neste horário", por dia e período.
-- `média` Anexar certificados (PDF e foto) guardados só no aparelho do aluno, com cópia para baixar. Nada vai para a VPS.
+- `pequena` Ligar um arquivo da aba Arquivos à atividade dele, para avisar qual está sem certificado.
 - `média` Importar o horário de 2027/1 quando a UEMG publicar os PDFs. Conferir com o PDF, célula por célula. O montador passa a conferir choque sozinho.
 
 ## Perguntar à coordenação
