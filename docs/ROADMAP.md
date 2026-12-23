@@ -20,9 +20,10 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Dependência | Desmarcar as que não vai passar e ver o que trava e o que ainda dá para cursar, e comparar a formatura se passar ou repetir |
 | Previsão | Ver o mínimo de semestres que faltam |
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |
-| Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
+| Horas | Registrar horas complementares e de extensão com o certificado, ver a conta de cada uma, o que falta e onde ainda cabe, e levar uma folha para a coordenação |
 | Conta | Guardar o progresso e abrir em outro aparelho, ou usar sem conta. A senha nova por e-mail está pronta e falta ligar na VPS |
 | Privacidade | Ler o que o site guarda e os termos, baixar os próprios dados e apagar a conta |
+| Arquivos | Guardar certificados, provas e trabalhos só no aparelho, classificar, filtrar por data e matéria, imprimir a lista e levar tudo em um ZIP |
 | Sem internet | Usar em um arquivo no computador ou instalado no celular, com cópia do progresso em JSON |
 
 Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas.
@@ -31,7 +32,7 @@ Por trás: ramos organizados, padrões de código e de documentação, testes au
 
 | O quê | Situação |
 |---|---|
-| Horas e certificados | Ideia escrita e conferida com o PPC. Falta programar |
+| Horas e certificados | Quase tudo pronto. Falta a ficha oficial preenchida |
 | Organização do estudante | Ideia escrita. Falta programar |
 | Outros cursos | Lista dos 17 cursos e plano prontos. Falta preparar o site e ler os PPCs |
 
@@ -41,7 +42,7 @@ Por trás: ramos organizados, padrões de código e de documentação, testes au
 
 - [ ] `pequena` Proteger `main` e `desenvolvimento` no GitHub
 - [x] `pequena` Confirmar a cópia de segurança na VPS
-- [ ] `pequena` Separar a aba Atividades em um arquivo próprio
+- [x] `pequena` Separar a aba Atividades em um arquivo próprio
 
 Pronta quando os dois conseguem mexer em abas diferentes sem conflito e o login pode ser divulgado.
 
@@ -49,24 +50,24 @@ Pronta quando os dois conseguem mexer em abas diferentes sem conflito e o login 
 
 Detalhes em [horas e certificados](equipe/ideias/horas-e-certificados.md).
 
-- [ ] `pequena` Mostrar o caminho da conta em cada atividade
-- [ ] `pequena` Avisar o que falta: modalidade vazia, sem certificado, limite atingido
-- [ ] `média` Marcar dentro ou fora da UEMG, com a barra das 30 h
-- [ ] `média` Situação de cada atividade e horas validadas pela coordenação
-- [ ] `média` Usar a mesma atividade também na extensão do curso
-- [ ] `pequena` Semestre de entrada e aviso de atividade anterior ao curso
+- [x] `pequena` Mostrar o caminho da conta em cada atividade
+- [x] `pequena` Avisar o que falta: modalidade vazia, sem certificado, limite atingido
+- [x] `média` Marcar dentro ou fora da UEMG, com a barra das 30 h
+- [x] `média` Situação de cada atividade e horas validadas pela coordenação
+- [x] `média` Usar a mesma atividade também na extensão do curso
+- [x] `pequena` Semestre de entrada e aviso de atividade anterior ao curso
 - [ ] `média` Ficha preenchida para imprimir
-- [ ] `pequena` Simulador e sugestão de tipos com espaço
-- [ ] `média` Anexar o certificado só no aparelho do aluno, sem enviar para a VPS
-- [ ] `média` Baixar todos os certificados em um arquivo
+- [x] `pequena` Simulador e sugestão de tipos com espaço
+- [x] `média` Anexar o certificado só no aparelho do aluno, sem enviar para a VPS
+- [x] `média` Baixar todos os certificados em um arquivo
 
 Pronta quando um aluno com 150 h, mas com uma exigência em aberto, vê que ainda não terminou e o que falta.
 
 ### Etapa 3. Dependências sem prejuízo
 
-O site já mostra o que trava, sugere um semestre e um caminho até a formatura. Falta explicar cada sugestão.
+O site mostra o que trava, sugere um semestre que não empurra a formatura e explica cada matéria do plano.
 
-- [ ] `pequena` Explicar cada sugestão: "entra no lugar de Cálculo III, que ficou travada"
+- [x] `pequena` Explicar cada sugestão: "entra no lugar de Cálculo III, que ficou travada"
 - [x] `média` Comparar dois cenários, "passei" e "não passei", com a previsão de formatura de cada um
 
 Pronta quando quem ficou com dependência em Cálculo II recebe um semestre montado, sem choque, e sabe quanto isso atrasa o curso.
@@ -103,8 +104,8 @@ Detalhes em [outros cursos](outros-cursos.md).
 | Decisão | Quem | O que depende dela |
 |---|---|---|
 | Outros cursos começam já ou depois de Engenharia de Computação ficar completa? O Gabriel prefere já; a ideia do Junior era depois | Os dois | A ordem das etapas 2 a 5. A ordem acima é uma proposta |
-| Guardar o certificado só no aparelho do aluno? O Gabriel não quer PDF de aluno na VPS | Os dois | Anexo de certificados |
 | `ferramentas/publicar.sh` envia direto para a `main` e deixa de funcionar com a proteção. Remover ou mudar para só acompanhar a publicação? | Gabriel | Proteção da `main` |
+| As 405 h de extensão valem para quem entrou antes de 2020? A seção 7.6 do PPC diz que não | Coordenação | Avisos do que falta |
 | São duas ou três modalidades obrigatórias nas complementares? | Coordenação | Avisos do que falta |
 | Como o exame especial entra na nota final? | Coordenação | Notas |
 
