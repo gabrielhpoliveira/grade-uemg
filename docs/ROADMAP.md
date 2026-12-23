@@ -65,9 +65,9 @@ Pronta quando um aluno com 150 h, mas com uma exigência em aberto, vê que aind
 
 ### Etapa 3. Dependências sem prejuízo
 
-O site já mostra o que trava, sugere um semestre e um caminho até a formatura. Falta explicar cada sugestão.
+O site mostra o que trava, sugere um semestre que não empurra a formatura e explica cada matéria do plano.
 
-- [ ] `pequena` Explicar cada sugestão: "entra no lugar de Cálculo III, que ficou travada"
+- [x] `pequena` Explicar cada sugestão: "entra no lugar de Cálculo III, que ficou travada"
 - [x] `média` Comparar dois cenários, "passei" e "não passei", com a previsão de formatura de cada um
 
 Pronta quando quem ficou com dependência em Cálculo II recebe um semestre montado, sem choque, e sabe quanto isso atrasa o curso.
