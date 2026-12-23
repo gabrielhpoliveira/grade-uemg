@@ -2,7 +2,7 @@
 
 - Pessoa: Gabriel
 - Situação: pronto, esperando o Junior concordar
-- Arquivos reservados: `LICENSE` e `README.md`
+- Arquivos reservados: `license.txt` e `README.md`
 
 ## O que mudou
 
