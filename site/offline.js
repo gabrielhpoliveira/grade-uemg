@@ -1,6 +1,6 @@
 // Uso sem internet: arquivo unico para o computador, site guardado no celular e copia do progresso em JSON.
 // As funcoes de montar e ler nao mexem na pagina, para os testes usarem as mesmas.
-export const MODULOS = ['logica.js', 'conta.js', 'offline.js', 'app.js'];
+export const MODULOS = ['logica.js', 'conta.js', 'offline.js', 'textos.js', 'relatorio.js', 'app.js'];
 const TIPO_COPIA = 'copia-grade-uemg';
 // O arquivo baixado nao pode se conectar a nada: quem confere o codigo ve aqui a garantia
 const TRAVA = 'default-src \'none\'; script-src \'unsafe-inline\' data:; style-src \'unsafe-inline\'; '
@@ -25,8 +25,9 @@ export function montarArquivo({ html, css, icone, modulos, dados }) {
     .replace('</head>', () => cabeca);
 }
 
-export const criarCopia = (progresso, curso, data) =>
-  JSON.stringify({ tipo: TIPO_COPIA, versao: 1, curso, data, progresso }, null, 1);
+// conta: { nome, email } de quem entrou, para o arquivo ter tudo que o site guarda da pessoa
+export const criarCopia = (progresso, curso, data, conta) =>
+  JSON.stringify({ tipo: TIPO_COPIA, versao: 1, curso, data, conta, progresso }, null, 1);
 // Devolve o progresso, ou null se o arquivo for outra coisa
 export function lerCopia(texto) {
   try {

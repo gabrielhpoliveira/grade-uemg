@@ -33,7 +33,13 @@ python ferramentas/conferir.py
 
 O site é HTML, CSS e JavaScript puro, sem etapa de build, e fica em `site/`. As contas usam Python e SQLite, em `servidor/contas.py`. Os scripts de `ferramentas/` geram o currículo a partir do PPC e leem os horários dos PDFs da UEMG.
 
-Achou um horário ou pré-requisito errado? [Abra uma issue](https://github.com/gabrielhpoliveira/grade-uemg/issues) dizendo a matéria e onde está a informação certa.
+## Ter a sua própria versão
+
+Para usar no seu aparelho, o arquivo do botão "Usar sem internet" basta: não precisa de Python nem de conta.
+
+Para mudar o código, copie o repositório e rode os comandos acima. O computador usa Python e SQLite, sem depender do site no ar.
+
+Achou um horário ou pré-requisito errado? [Abra uma issue](https://github.com/grade-uemg/grade-uemg/issues) dizendo a matéria e onde está a informação certa.
 
 ## Documentação
 

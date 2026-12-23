@@ -229,6 +229,55 @@ export function bateCom(d, horario, turno, plano) {
   return menor || [];
 }
 
+// ---------- caminho ate uma materia ----------
+// Em quantos semestres (1 = o proximo) da para cursar cada uma, so por pre-requisito e semestre em que abre.
+// st ja vem com o semestre atual fechado. pular: materia que o aluno nao vai pegar no proximo
+function calendario(ix, st, atual, horarios, pular = null) {
+  const semestres = [atual], quando = new Map();
+  while (semestres.length < 60) semestres.push(proximoSemestre(semestres.at(-1)));
+  const abre = (id, n) => oferta(ix.get(id), semestres[n], horarios[semestres[n]]) === 'sim';
+  const cedo = id => {
+    if (st[id] === FEITA) return 0;
+    if (quando.has(id)) return quando.get(id);
+    let n = 1 + Math.max(0, ...ix.get(id).pre.map(cedo));
+    if (id === pular && n === 1) n++;
+    while (n < 59 && !abre(id, n)) n++;
+    quando.set(id, n);
+    return n;
+  };
+  return { semestres, abre, cedo };
+}
+// Passos para cursar o alvo o quanto antes: [{ semestre, materias: [{ id, ate }] }].
+// ate: ultimo semestre em que ela pode ser feita sem atrasar o alvo
+export function caminhoAte(ix, st, atual, alvo, horarios = {}) {
+  const { semestres, abre, cedo } = calendario(ix, st, atual, horarios);
+  const ids = [alvo, ...ancestrais(ix, alvo)].filter(i => st[i] !== FEITA), prazo = new Map();
+  const tarde = id => {
+    if (prazo.has(id)) return prazo.get(id);
+    let n = id === alvo ? cedo(id) : Math.min(...ix.get(id).abreCaminho.filter(f => ids.includes(f)).map(tarde)) - 1;
+    while (n > cedo(id) && !abre(id, n)) n--;
+    prazo.set(id, n);
+    return n;
+  };
+  const passos = new Map();
+  for (const id of ids.sort((a, b) => cedo(a) - cedo(b) || a - b)) {
+    if (!passos.has(cedo(id))) passos.set(cedo(id), { semestre: semestres[cedo(id)], materias: [] });
+    passos.get(cedo(id)).materias.push({ id, ate: semestres[tarde(id)] });
+  }
+  return [...passos.values()];
+}
+// Liberadas que, se ficarem fora do proximo semestre, empurram o fim do curso
+export function naoPodemEsperar(ix, st, atual, horarios = {}, teto = 32) {
+  const abertas = [...ix.values()].filter(d => st[d.id] !== FEITA);
+  const porCredito = Math.ceil(abertas.reduce((a, d) => a + d.creditos, 0) / teto);
+  const fim = pular => {
+    const { cedo } = calendario(ix, st, atual, horarios, pular);
+    return Math.max(porCredito, ...abertas.map(d => cedo(d.id)));
+  };
+  const { cedo } = calendario(ix, st, atual, horarios), normal = fim(null);
+  return abertas.filter(d => cedo(d.id) === 1 && fim(d.id) > normal).map(d => d.id);
+}
+
 // ---------- ate a formatura ----------
 // Horario do semestre ou, se ainda nao saiu, o mais recente do mesmo semestre do ano, como estimativa
 export function horarioParecido(horarios, semestre) {

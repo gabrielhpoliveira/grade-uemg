@@ -15,11 +15,14 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Próximo semestre | Montar um plano dentro do limite de créditos, com as que mais destravam primeiro |
 | Montar o semestre | Receber um plano sem choque para ficar em dia, pegar o máximo ou completar o que já marcou |
 | Até a formatura | Escolher o prazo e ver um caminho semestre a semestre, com a menor carga encontrada |
+| Chegar em uma matéria | Escolher uma que está travada e ver o que cursar antes, em que semestre e o que pode esperar |
+| Imprimir | Levar o plano, os avisos e o caminho em uma folha ou PDF |
 | Dependência | Desmarcar as que não vai passar e ver o que trava e o que ainda dá para cursar |
 | Previsão | Ver o mínimo de semestres que faltam |
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |
 | Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
 | Conta | Guardar o progresso e abrir em outro aparelho, ou usar sem conta. A senha nova por e-mail está pronta e falta ligar na VPS |
+| Privacidade | Ler o que o site guarda e os termos, baixar os próprios dados e apagar a conta |
 | Sem internet | Usar em um arquivo no computador ou instalado no celular, com cópia do progresso em JSON |
 
 Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.
@@ -113,7 +116,6 @@ Sugestões, sem compromisso. Uma ideia sobe para "Planejado" quando os dois conc
 |---|---|---|
 | Alerta de matéria que só abre uma vez por ano | Reprovar nela custa um ano, e o aluno costuma descobrir tarde | `pequena` |
 | Filtro "não posso neste horário" | Quem trabalha ou depende de ônibus monta só o que consegue frequentar | `média` |
-| Imprimir ou salvar o plano em PDF | Levar pronto para a matrícula ou para a conversa com a coordenação | `pequena` |
 | Equivalência entre matérias de cursos diferentes | Mais opções para quem tem dependência. Precisa de fonte oficial | `grande` |
 | Aviso quando sair o horário novo | O aluno volta ao site na hora de planejar | `média` |
 | Botão "achei um erro nos dados" | Os alunos ajudam a corrigir sala, professor e pré-requisito | `pequena` |

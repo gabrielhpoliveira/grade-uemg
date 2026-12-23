@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as L from '../site/logica.js';
 import * as O from '../site/offline.js';
+import * as R from '../site/relatorio.js';
 const le = f => JSON.parse(fs.readFileSync(new URL('../site/dados/' + f, import.meta.url)));
 const cur = le('curriculo.json'), h = le('horario-2026-2.json'), ix = L.indexar(cur);
 const ate = p => Object.fromEntries(cur.disciplinas.filter(d => d.periodo <= p).map(d => [d.id, 'feita']));
@@ -81,6 +82,11 @@ test('copia do progresso vai e volta', () => {
   for (const s of ['', 'oi', '[]', 'null', '{"tipo":"outra","progresso":{}}', '{"tipo":"copia-grade-uemg"}'])
     assert.equal(O.lerCopia(s), null, s);
 });
+test('copia com conta leva nome e e-mail, e abre igual', () => {
+  const c = O.criarCopia({ st: {} }, 'x', '2026-12-22', { nome: 'Ana', email: 'ana@exemplo.com' });
+  assert.deepEqual(JSON.parse(c).conta, { nome: 'Ana', email: 'ana@exemplo.com' });
+  assert.deepEqual(O.lerCopia(c), { st: {} });
+});
 test('celular sem internet: a lista tem todos os arquivos do site', () => {
   const lista = texto('servico.js').match(/ARQUIVOS = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1));
   const todos = fs.readdirSync(SITE, { recursive: true, withFileTypes: true }).filter(f => f.isFile())
@@ -147,4 +153,44 @@ test('ate a formatura: o caminho respeita as regras para varios alunos', () => {
     }
     assert.equal(Object.keys(st).length, cur.disciplinas.length);
   }
+});
+
+// ---------- caminho ate uma materia ----------
+test('caminho: segue os pre-requisitos e o semestre em que cada uma abre', () => {
+  const p = L.caminhoAte(ix, {}, '2026/2', 17, {}); // Calculo III pede II, que pede I
+  const resumo = p.map(x => [x.semestre, x.materias.map(m => m.id)]);
+  assert.deepEqual(resumo, [['2027/1', [2]], ['2027/2', [9]], ['2028/1', [17]]]);
+  assert.ok(p.every(x => x.materias.every(m => m.ate === x.semestre)));
+  assert.deepEqual(L.caminhoAte(ix, { 2: 'feita', 9: 'feita' }, '2026/2', 17, {}).map(x => x.materias[0].id), [17]);
+});
+test('caminho: para toda materia, a ordem e o prazo respeitam as regras', () => {
+  for (const st of [{}, ate(2), ate(5)]) for (const atual of ['2026/1', '2026/2']) for (const alvo of ix.keys()) {
+    if (st[alvo]) continue;
+    const quando = new Map(), limite = new Map();
+    const passos = L.caminhoAte(ix, st, atual, alvo, H);
+    const todas = passos.flatMap(p => p.materias.map(m => ({ ...m, semestre: p.semestre })));
+    for (const { id, ate: fim, semestre } of todas) {
+      quando.set(id, semestre); limite.set(id, fim);
+      assert.ok(fim >= semestre);
+      for (const s of [semestre, fim]) assert.equal(L.oferta(ix.get(id), s, H[s]), 'sim');
+    }
+    assert.ok(quando.has(alvo));
+    for (const id of quando.keys()) for (const p of ix.get(id).pre) {
+      if (!st[p]) assert.ok(quando.get(p) < quando.get(id) && limite.get(p) < limite.get(id));
+    }
+  }
+});
+test('nao pode esperar: so a cadeia que define o fim do curso', () => {
+  const r = L.naoPodemEsperar(ix, {}, '2026/2');
+  assert.ok(r.includes(2)); // Calculo I abre a cadeia mais longa
+  assert.ok(r.length < 10);
+  assert.deepEqual(L.naoPodemEsperar(ix, ate(10), '2026/2'), []);
+});
+test('relatorio: mostra o plano e nao quebra vazio', () => {
+  const base = { curso: 'X', data: '22/12/2026', turno: 'noite', resumo: ['a'], cursando: [], semestre: '1º', plano: [],
+    creditos: 0, avisos: [], caminho: [] };
+  assert.match(R.montarRelatorio(base), /Nenhuma matéria escolhida/);
+  const plano = [{ nome: 'Cálculo I', creditos: 4, turma: 'noite' }];
+  const cheio = R.montarRelatorio({ ...base, creditos: 4, plano });
+  assert.match(cheio, /<td>Cálculo I<\/td>/); assert.doesNotMatch(cheio, /undefined/);
 });

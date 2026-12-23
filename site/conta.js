@@ -116,10 +116,16 @@ const TELAS = {
       ${campo('Nome', 'nome', 'text', 'name', 'minlength="2" maxlength="80"')}${campo('E-mail', 'email', 'email', 'username', 'maxlength="200"')}${campo('Senha, com pelo menos 8 caracteres', 'senha', 'password', 'new-password', NOVA)}
       <fieldset class="campo"><legend>Em que turno você estuda?</legend><div class="seg">${[['matutino', 'Manhã'], ['noturno', 'Noite']].map(([v, t]) => `<label><input type="radio" name="turno" value="${v}" required ${app.turno() === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
       <p class="alerta" role="alert" hidden></p><button class="btn principal">Criar conta</button></form>
-    <p class="suave">O site guarda seu nome, e-mail e o que você preencher. Outros alunos não veem. Dá para apagar tudo quando quiser.</p>
+    <p class="suave">Ao criar a conta, você concorda com os
+      <button class="link" data-acao="texto" data-texto="termos">termos de uso</button>. Veja em
+      <button class="link" data-acao="texto" data-texto="privacidade">privacidade</button> o que o site guarda.
+      Dá para apagar tudo quando quiser.</p>
     <p>Já tem conta? <button class="link" data-tela="entrar">Entrar</button></p>`,
   conta: () => `<h2>${esc(conta.eu.nome)}</h2><p class="suave">${esc(conta.eu.email)}<br>${pendente ? 'Há mudanças esperando para ser enviadas.' : 'Tudo salvo na sua conta.'}</p>
     <p class="alerta" role="alert" hidden></p><button class="btn" data-sair>Sair</button>
+    <details><summary>Baixar meus dados</summary><p class="suave">Um arquivo com seu nome, e-mail, matérias, planos e
+      atividades. Ele também abre em "Usar sem internet".</p>
+      <button class="btn" data-acao="baixarcopia">Baixar</button></details>
     <details><summary>Trocar a senha</summary><form data-form="senha"><input type="email" autocomplete="username" value="${esc(conta.eu.email)}" hidden>
       ${campo('Senha atual', 'senha', 'password', 'current-password')}${campo('Senha nova, com pelo menos 8 caracteres', 'nova', 'password', 'new-password', NOVA)}
       <p class="alerta" role="alert" hidden></p><button class="btn">Trocar a senha</button></form></details>

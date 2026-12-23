@@ -2,7 +2,7 @@
 # Roda na VPS a cada minuto (grade-uemg.timer), como usuario sem privilegio.
 # Copia a pasta site/ do ramo "publicado" para o ar. Nunca executa codigo do repositorio.
 set -euo pipefail
-REPO=https://github.com/gabrielhpoliveira/grade-uemg.git
+REPO=https://github.com/grade-uemg/grade-uemg.git
 G=/var/lib/grade-uemg/repo; T=/var/lib/grade-uemg/novo; AR=/srv/grade-uemg
 [ -d "$G" ] || git init -q --bare "$G"
 git -C "$G" fetch -q --depth 1 "$REPO" +refs/heads/publicado:refs/heads/publicado
