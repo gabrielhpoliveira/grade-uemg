@@ -37,7 +37,7 @@ O site é HTML, CSS e JavaScript puro, sem etapa de build, e fica em `site/`. As
 
 Para usar no seu aparelho, o arquivo do botão "Usar sem internet" basta: não precisa de Python nem de conta.
 
-Para mudar o código, copie o repositório e rode os comandos acima. O computador usa Python e SQLite, sem depender do site no ar.
+Para mudar o código, copie o repositório e rode os comandos acima. O computador usa Python e SQLite, sem depender do site no ar. A licença é a [MIT](LICENSE).
 
 Achou um horário ou pré-requisito errado? [Abra uma issue](https://github.com/grade-uemg/grade-uemg/issues) dizendo a matéria e onde está a informação certa.
 
