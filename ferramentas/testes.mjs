@@ -101,10 +101,56 @@ test('plano sugerido nao empurra a formatura de quem repete Calculo II', () => {
   const min = L.formaturaMaisCedo(ix, st, '2026/2', H26, op);
   const antes = L.sugerir(ix, st, '2027/1', null, { ...op, objetivo: 'regular' });
   assert.ok(L.fimComPlano(ix, st, '2026/2', [...antes.plano.keys()], H26, op) > min);
-  for (const objetivo of ['regular', 'maximo', 'leve']) {
+  for (const objetivo of ['regular', 'maximo', 'leve', 'equilibrado']) {
     const r = L.sugerirNoPrazo(ix, st, '2026/2', H26, { ...op, objetivo });
     assert.equal(L.fimComPlano(ix, st, '2026/2', [...r.plano.keys()], H26, op), min, objetivo);
   }
+});
+test('hora do fim da aula e aulas seguidas', () => {
+  assert.equal(L.fimDaAula('18:30'), '19:20'); assert.equal(L.fimDaAula('22:05'), '22:55');
+  assert.ok(L.emSeguida('19:20', '20:25')); assert.ok(!L.emSeguida('11:25', '18:30'));
+});
+test('choque: sugere so a troca que nao cria outro', () => {
+  const de = (i, tu) => h.turmas.find(t => t.disciplina === i && t.turno === tu);
+  const minhas = [[8, de(8, 'noturno')], [30, de(30, 'noturno')]], r = L.trocaQueResolve(ix, minhas, h, [8, 30]);
+  if (r) assert.equal(L.conflitos(minhas.map(([i, t]) => [i, i === r.id ? r.turma : t])).length, 0);
+  assert.equal(L.trocaQueResolve(ix, minhas, { turmas: [] }, [8, 30]), null);
+});
+test('arquivos: procura tambem pelo nome da materia', () => {
+  const l = [{ titulo: 'lista', nome: 'a.pdf', nota: '', materia: 26, data: '' }], nomeDe = i => ix.get(i)?.nome || '';
+  assert.equal(A.filtrar(l, { busca: 'física iii' }, nomeDe).length, 1);
+  assert.equal(A.filtrar(l, { busca: 'química' }, nomeDe).length, 0);
+  for (const busca of ['fisica 3', 'trabalho', 'FÍSICA']) {
+    assert.equal(A.filtrar([{ ...l[0], classe: 'trabalho' }], { busca }, nomeDe).length, 1, busca);
+  }
+  assert.equal(A.filtrar([{ ...l[0], nome: 'x2026.pdf', materia: 0 }], { busca: '2' }, nomeDe).length, 0);
+});
+test('arquivos: procura pela sigla e acha os que estao sem materia', () => {
+  const poo = cur.disciplinas.find(d => d.nome === 'Programação Orientada a Objetos I');
+  const l = [{ titulo: 'arvore', nome: 'a.c', nota: '', materia: poo.id, data: '' },
+    { titulo: 'b', nome: 'b', materia: 0 }];
+  const nomes = i => i ? A.nomesDe(ix.get(i)).join(' ') : '';
+  assert.deepEqual(A.filtrar(l, { busca: 'poo' }, nomes).map(a => a.titulo), ['arvore']);
+  assert.deepEqual(A.filtrar(l, { materia: -1 }, nomes).map(a => a.titulo), ['b']);
+});
+test('turno: o espaco da semana sai do horario publicado', () => {
+  const { semana, sabado } = L.espacoDoTurno({ '2026/2': h }, 'noturno');
+  assert.equal(semana, 25); assert.equal(sabado, 6);
+  assert.deepEqual(L.espacoDoTurno({}, 'noturno'), { semana: 0, sabado: 0 });
+});
+test('arquivos: sugere a materia pelo nome do arquivo', () => {
+  const acha = n => ix.get(A.adivinharMateria(n, cur.disciplinas))?.nome;
+  assert.equal(acha('P1_fisica3_2026.pdf'), 'Física III'); assert.equal(acha('prova calculo 2.pdf'), 'Cálculo II');
+  assert.equal(acha('Lista 1 Fisica III.pdf'), 'Física III'); assert.equal(acha('foto.jpg'), undefined);
+  assert.equal(acha('trab POO 1.pdf'), 'Programação Orientada a Objetos I');
+  assert.equal(acha('EDO lista.pdf'), 'Equações Diferenciais');
+  assert.equal(acha('slides sistemas digitais.pdf'), undefined);
+  const sd2 = cur.disciplinas.find(d => d.nome === 'Sistemas Digitais II').id;
+  assert.equal(A.adivinharMateria('slides sistemas digitais.pdf', cur.disciplinas, new Set([sd2])), sd2);
+  assert.equal(A.adivinharMateria('resumo SD2.pdf', cur.disciplinas, new Set([sd2])), sd2);
+  assert.equal(A.adivinharClasse('P2 Cálculo 3.pdf'), 'prova');
+  assert.equal(A.adivinharClasse('trab POO.pdf'), 'trabalho');
+  assert.equal(A.adivinharClasse('declaração de matrícula.pdf'), 'documento');
 });
 test('atividade: dado antigo continua igual e campo estranho sai', () => {
   const tipoDe = new Map(tab.tipos.map(t => [t.id, t])), limpa = a => T.limparAtividade(a, tipoDe, () => 'novo');
@@ -254,6 +300,7 @@ test('nao pode esperar: so a cadeia que define o fim do curso', () => {
   assert.ok(r.includes(2)); // Calculo I abre a cadeia mais longa
   assert.ok(r.length < 10);
   assert.deepEqual(L.naoPodemEsperar(ix, ate(10), '2026/2'), []);
+  assert.deepEqual(L.naoPodemEsperar(ix, {}, '2026/2', {}, 32, 14), []); // sobra tempo na previsao
 });
 test('relatorio: mostra o plano e nao quebra vazio', () => {
   const base = { curso: 'X', data: '22/12/2026', turno: 'noite', resumo: ['a'], cursando: [], semestre: '1º', plano: [],
