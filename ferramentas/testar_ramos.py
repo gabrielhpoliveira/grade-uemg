@@ -6,9 +6,11 @@ import conferir_ramos as R
 
 class Nomes(unittest.TestCase):
     def test_nome_e_destino(self):
-        for ramo, destino in (("junior/tema-curto", "desenvolvimento"), ("desenvolvimento", "main"), ("gabriel/urgente-login", "main")):
+        for ramo, destino in (("junior/tema-curto", "desenvolvimento"), ("desenvolvimento", "main"),
+                              ("gabriel/urgente-login", "main")):
             self.assertIsNone(R.erro_de_nome(ramo, destino), ramo)
-        for ramo, destino in (("junior/tema", "main"), ("tema", "desenvolvimento"), ("junior/Tema_x", "desenvolvimento"), ("main", "desenvolvimento")):
+        for ramo, destino in (("junior/tema", "main"), ("tema", "desenvolvimento"),
+                              ("junior/Tema_x", "desenvolvimento"), ("main", "desenvolvimento")):
             self.assertIsNotNone(R.erro_de_nome(ramo, destino), ramo)
 
 

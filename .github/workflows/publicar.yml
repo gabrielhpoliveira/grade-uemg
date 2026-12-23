@@ -31,7 +31,10 @@ jobs:
       - name: curriculo.json igual ao que o script gera
         run: |
           python3 ferramentas/gerar_curriculo.py
-          git diff --exit-code -- site/dados/curriculo.json || { echo "::error::Mude ferramentas/gerar_curriculo.py e gere o curriculo.json de novo."; exit 1; }
+          git diff --exit-code -- site/dados/curriculo.json || {
+            echo "::error::Mude ferramentas/gerar_curriculo.py e gere o curriculo.json de novo."
+            exit 1
+          }
   publicar:
     needs: testar
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
