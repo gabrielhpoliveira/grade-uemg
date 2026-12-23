@@ -8,6 +8,8 @@ const parte = (t, ...ps) => `<section><h3>${t}</h3>${ps.map(p => `<p>${p}</p>`).
 const PRIVACIDADE = [
   parte('Sem conta', 'O que você marca fica só neste navegador. Nada é enviado para o site.',
     'O link do seu progresso leva as matérias e o total de horas. Quem receber o link vê isso.'),
+  parte('Arquivos', 'O que você guarda na aba Arquivos fica só neste navegador, mesmo com conta. O site não recebe '
+    + 'nem consegue ver. Quem usa o mesmo aparelho consegue, e sair da conta não apaga.'),
   parte('Com conta', 'O site guarda seu nome, seu e-mail, a data de criação e o que você preencher: matérias, '
     + 'planos e atividades, com os links dos certificados. A senha é guardada embaralhada, e ninguém consegue ler.',
   'Isso serve só para você abrir seu progresso em outro aparelho. O e-mail serve para entrar e para criar uma '
