@@ -1,5 +1,5 @@
 """python ferramentas/testar_contas.py: testa as contas com um banco descartavel."""
-import http.client, json, os, sys, tempfile, threading, time, unittest
+import contextlib, http.client, io, json, os, sys, tempfile, threading, time, unittest
 from pathlib import Path
 T = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["GRADE_BANCO"] = os.path.join(T.name, "t.db")
@@ -71,7 +71,6 @@ class Contas(unittest.TestCase):
         self.assertEqual((a("GET", "eu")[0], b("GET", "eu")[0]), (200, 401))
         self.assertEqual(Nav()("POST", "entrar", dict(email="troca@x.com", senha=SENHA))[0], 403)
     def test_link_vale_uma_vez(self):
-        import io, contextlib
         Nav().criar("link@x.com"); s = io.StringIO()
         with contextlib.redirect_stdout(s): contas.main(["link", "LINK@x.com"])
         t = s.getvalue().strip().split("#senha=")[1]
@@ -91,6 +90,55 @@ class Contas(unittest.TestCase):
         n = Nav(); i = n.criar("velha@x.com")[1]["id"]
         with closing(contas.abrir()) as db: db.execute("UPDATE sessao SET vence=? WHERE conta=?", (int(time.time()) - 1, i))
         self.assertEqual(n("GET", "eu")[0], 401)
+
+class Esqueci(unittest.TestCase):
+    """Nada sai para a internet: os e-mails ficam em uma lista."""
+    def setUp(self):
+        contas.freio.t.clear(); self.saiu = []
+        self.antes = contas.REMETENTE, contas.entregar, contas.MAX_EMAILS
+        contas.REMETENTE, contas.entregar = "grade@exemplo.com", self.saiu.append
+    def tearDown(self):
+        self.esperar(); contas.REMETENTE, contas.entregar, contas.MAX_EMAILS = self.antes
+    def esperar(self): contas.correio.submit(int).result(10)
+    def pedir(self, email, ip="1.1.1.1"):
+        r = Nav(ip)("POST", "esqueci", dict(email=email)); self.esperar()
+        return r
+    def token(self, i=-1): return self.saiu[i].get_content().split("#senha=")[1].split()[0]
+    def test_link_do_email_troca_a_senha(self):
+        a = Nav(); a.criar("perdi@x.com"); self.assertEqual(self.pedir(" Perdi@X.com "), (200, {}))
+        self.assertEqual((len(self.saiu), self.saiu[0]["To"]), (1, "perdi@x.com"))
+        n = Nav(); self.assertEqual(n("POST", "senha-link", dict(token=self.token(), senha="senha nova!"))[0], 200)
+        self.assertEqual((n("GET", "eu")[0], a("GET", "eu")[0]), (200, 401))
+        self.assertEqual(Nav()("POST", "senha-link", dict(token=self.token(), senha="senha nova!"))[0], 403)
+    def test_resposta_nao_revela_quem_tem_conta(self):
+        Nav().criar("tem@x.com")
+        self.assertEqual([self.pedir("tem@x.com") for _ in range(4)], [self.pedir("naotem@x.com") for _ in range(4)])
+        self.assertEqual({m["To"] for m in self.saiu}, {"tem@x.com"})
+    def test_limite_de_pedidos_por_email(self):
+        Nav().criar("cheio@x.com"); r = [self.pedir("cheio@x.com", f"3.3.3.{i}")[0] for i in range(4)]
+        self.assertEqual((r, len(self.saiu)), ([200] * 3 + [429], 3))
+    def test_limite_de_envios_por_dia(self):
+        contas.MAX_EMAILS = 1; Nav().criar("dia1@x.com"); Nav().criar("dia2@x.com")
+        with contextlib.redirect_stderr(io.StringIO()): self.pedir("dia1@x.com"); self.pedir("dia2@x.com")
+        self.assertEqual(len(self.saiu), 1)
+    def test_pedir_de_novo_nao_estraga_o_primeiro_link(self):
+        Nav().criar("dois@x.com"); self.pedir("dois@x.com"); self.pedir("dois@x.com")
+        self.assertEqual(Nav()("POST", "senha-link", dict(token=self.token(0), senha="senha nova!"))[0], 200)
+        self.assertEqual(Nav()("POST", "senha-link", dict(token=self.token(1), senha="senha nova!"))[0], 403)
+    def test_link_do_email_vence_em_uma_hora(self):
+        i = Nav().criar("tarde@x.com")[1]["id"]; self.pedir("tarde@x.com")
+        with closing(contas.abrir()) as db:
+            falta = db.execute("SELECT vence FROM convite WHERE conta=?", (i,)).fetchone()[0] - time.time()
+            self.assertTrue(3500 < falta <= 3600, falta)
+            db.execute("UPDATE convite SET vence=? WHERE conta=?", (int(time.time()) - 1, i))
+        self.assertEqual(Nav()("POST", "senha-link", dict(token=self.token(), senha="senha nova!"))[0], 403)
+    def test_falha_no_envio_aparece_no_log_sem_o_email(self):
+        def falhar(m): raise OSError("sem rede para falha@x.com")
+        contas.entregar = falhar; Nav().criar("falha@x.com"); s = io.StringIO()
+        with contextlib.redirect_stderr(s): self.assertEqual(self.pedir("falha@x.com")[0], 200)
+        self.assertIn("ERRO e-mail OSError", s.getvalue()); self.assertNotIn("falha@", s.getvalue())
+    def test_sem_remetente_avisa(self):
+        contas.REMETENTE = ""; self.assertEqual(self.pedir("a@x.com")[0], 503)
 
 class Copia(unittest.TestCase):
     """Usa um banco proprio, para nao mexer no das outras provas."""

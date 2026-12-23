@@ -19,7 +19,29 @@ Crie um ramo `pessoa/urgente-tema` a partir da `main`, rode `git revert` no comm
 
 `servidor/` e `vps/` não vão para o ar com o push: rode `bash vps/instalar.sh` e, se `vps/bloco-caddy.txt` mudou, atualize o bloco no Caddyfile. O banco fica em `/var/lib/grade-contas`.
 
-O site não envia e-mail. Se alguém esquecer a senha, confirme que é a pessoa e gere um link (vale uma vez, por 48 horas):
+### Senha esquecida
+
+O aluno usa "Esqueci a senha" e recebe por e-mail um link que vale uma vez, por 1 hora. O envio sai de um Gmail só do site, com no máximo 300 e-mails por dia e 3 pedidos por hora para cada endereço.
+
+Para ligar o envio:
+
+1. Crie o Gmail do site e ative a verificação em duas etapas.
+2. Crie uma senha de app em https://myaccount.google.com/apppasswords.
+3. Rode `bash vps/instalar.sh` e depois o comando abaixo, que pede o e-mail e a senha de app:
+
+```sh
+bash vps/configurar-email.sh
+```
+
+A senha de app fica só na VPS, em `/etc/grade-contas/email.env`, que só o administrador lê. Trocar a senha do Gmail cancela a senha de app: crie outra e rode o comando de novo.
+
+Se o e-mail não chegar, veja se houve falha no envio. O registro não mostra o endereço do aluno:
+
+```sh
+ssh promo-vps sudo journalctl -u grade-contas -n 20 --no-pager
+```
+
+O cadastro não confirma o e-mail. Para quem digitou o endereço errado, confirme que é a pessoa e gere um link (vale uma vez, por 48 horas):
 
 ```sh
 ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py link EMAIL

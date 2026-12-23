@@ -6,6 +6,7 @@ User=gradecontas
 StateDirectory=grade-contas
 StateDirectoryMode=0700
 UMask=0077
+EnvironmentFile=-/etc/grade-contas/email.env
 ExecStart=/usr/bin/python3 /usr/local/lib/grade-uemg/contas.py servir
 Restart=on-failure
 RestartSec=3

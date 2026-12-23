@@ -102,7 +102,16 @@ const TELAS = {
       ${campo('E-mail', 'email', 'email', 'username')}${campo('Senha', 'senha', 'password', 'current-password')}
       <p class="alerta" role="alert" hidden></p><button class="btn principal">Entrar</button></form>
     <p>Ainda não tem conta? <button class="link" data-tela="criar">Criar conta</button></p>
-    <details><summary>Esqueci a senha</summary><p class="suave">O site não envia e-mail. Peça um link de senha nova a quem cuida dele.</p></details>`,
+    <p><button class="link" data-tela="esqueci">Esqueci a senha</button></p>`,
+  esqueci: () => `<h2>Esqueci a senha</h2>
+    <p class="suave">Digite o e-mail da sua conta. Você recebe um link para criar uma senha nova.</p>
+    <form data-form="esqueci">${campo('E-mail', 'email', 'email', 'username', 'maxlength="200"')}
+      <p class="alerta" role="alert" hidden></p><button class="btn principal">Enviar o link</button></form>
+    <p><button class="link" data-tela="entrar">Voltar para entrar</button></p>`,
+  enviado: () => `<h2>Confira seu e-mail</h2>
+    <p role="status">Se existe uma conta com esse e-mail, o link chega em alguns minutos. Ele vale por 1 hora.</p>
+    <p class="suave">Não chegou? Olhe o spam e confira se digitou o e-mail certo.</p>
+    <p><button class="link" data-tela="esqueci">Tentar de novo</button></p>`,
   criar: () => `<h2>Criar conta</h2><p class="suave">Seu progresso fica guardado e abre em qualquer aparelho. O que você já marcou aqui vai junto.</p><form data-form="criar">
       ${campo('Nome', 'nome', 'text', 'name', 'minlength="2" maxlength="80"')}${campo('E-mail', 'email', 'email', 'username', 'maxlength="200"')}${campo('Senha, com pelo menos 8 caracteres', 'senha', 'password', 'new-password', NOVA)}
       <fieldset class="campo"><legend>Em que turno você estuda?</legend><div class="seg">${[['matutino', 'Manhã'], ['noturno', 'Noite']].map(([v, t]) => `<label><input type="radio" name="turno" value="${v}" required ${app.turno() === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
@@ -117,7 +126,8 @@ const TELAS = {
     <details><summary>Apagar a conta</summary><form data-form="apagar"><p class="suave">Apaga do site seu nome, e-mail, progresso e atividades. Não dá para desfazer.</p>
       ${campo('Senha atual', 'senha', 'password', 'current-password')}<p class="alerta" role="alert" hidden></p><button class="btn perigo">Apagar minha conta</button></form></details>`,
   link: () => `<h2>Criar senha nova</h2><form data-form="link">${campo('Senha nova, com pelo menos 8 caracteres', 'senha', 'password', 'new-password', NOVA)}
-      <p class="alerta" role="alert" hidden></p><button class="btn principal">Salvar e entrar</button></form>`,
+      <p class="alerta" role="alert" hidden></p><button class="btn principal">Salvar e entrar</button></form>
+    <p><button class="link" data-tela="esqueci">Pedir outro link</button></p>`,
 };
 export function abrir(tela) {
   const d = $('#janela');
@@ -132,6 +142,13 @@ const ENVIOS = {
   entrar: async c => { const r = await api('POST', 'entrar', c); if (r.status === 200) { entrou(r); fechar(); app.toast(`Oi, ${r.nome.split(' ')[0]}. Seu progresso está aqui.`); } return r; },
   criar: async ({ turno, ...c }) => { const r = await api('POST', 'criar', c); if (r.status === 200) { entrou(r, turno); fechar(); app.toast('Conta criada. Seu progresso fica salvo nela.'); } return r; },
   senha: async c => { const r = await api('POST', 'senha', c); if (r.status === 200) { fechar(); app.toast('Senha trocada. Os outros aparelhos vão pedir a senha nova.'); } return r; },
+  esqueci: async c => {
+    const r = await api('POST', 'esqueci', c);
+    if (r.status === 200) abrir('enviado');
+    // O site chega ao ar antes do servidor, que e instalado a mao
+    if (r.status === 404) r.erro = 'O envio de e-mail ainda não está ligado. Peça um link a quem cuida do site.';
+    return r;
+  },
   apagar: async c => { const r = await api('POST', 'apagar', c); if (r.status === 200) saiu('Conta apagada.'); return r; },
   link: async c => { const r = await api('POST', 'senha-link', { ...c, token: tokenSenha }); if (r.status === 200) { tokenSenha = null; entrou(r); fechar(); app.toast('Senha nova salva.'); } return r; },
 };
@@ -145,7 +162,14 @@ async function sair(b) {
 $('#conta').addEventListener('click', () => abrir(conta.eu && !conta.expirou ? 'conta' : 'entrar'));
 $('#janela').addEventListener('click', e => {
   if (e.target === e.currentTarget || e.target.closest('[data-fechar]')) return fechar();
-  const t = e.target.closest('[data-tela]'); if (t) return abrir(t.dataset.tela);
+  const t = e.target.closest('[data-tela]');
+  if (t) {
+    const email = $('#janela [name=email]')?.value;
+    abrir(t.dataset.tela);
+    const novo = $('#janela [name=email]');
+    if (email && novo) novo.value = email; // nao digitar de novo ao trocar de tela
+    return;
+  }
   const s = e.target.closest('[data-sair]'); if (s) sair(s);
 });
 $('#janela').addEventListener('submit', async e => {
