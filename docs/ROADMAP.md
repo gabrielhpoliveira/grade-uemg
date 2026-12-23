@@ -17,6 +17,8 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Até a formatura | Escolher o prazo e ver um caminho semestre a semestre, com a menor carga encontrada |
 | Chegar em uma matéria | Escolher uma que está travada e ver o que cursar antes, em que semestre e o que pode esperar |
 | Imprimir | Levar o plano, os avisos e o caminho em uma folha ou PDF |
+| Relatório | Imprimir ou salvar em PDF o que falta para formar: matérias, horas e atividades |
+| Planilha | Baixar um .xlsx, preencher fora do site e abrir de novo, conferindo antes o que muda |
 | Dependência | Desmarcar as que não vai passar e ver o que trava e o que ainda dá para cursar, e comparar a formatura se passar ou repetir |
 | Previsão | Ver o mínimo de semestres que faltam |
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |

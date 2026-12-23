@@ -2,7 +2,8 @@ import * as L from './logica.js';
 import { conta, guardar, iniciar } from './conta.js';
 import * as O from './offline.js';
 import { TEXTOS, janelaTexto } from './textos.js';
-import { montarRelatorio } from './relatorio.js';
+import * as R from './relatorio.js';
+import * as P from './planilha.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -320,7 +321,7 @@ function imprimir() {
   const cr = ids => ids.reduce((a, i) => a + ix.get(i).creditos, 0), ids = Object.keys(E.escolhas).map(Number);
   const com = s => cur.disciplinas.filter(d => E.st[d.id] === s).map(d => d.id);
   const turma = i => { const t = turmaDe(i, h, E.escolhas[i]); return t ? rotulo(t) : 'Sem horário publicado'; };
-  $('.relatorio').innerHTML = montarRelatorio({
+  $('.relatorio').innerHTML = R.montarRelatorio({
     curso: esc(cur.curso), data: dataBR(hoje()), turno: TURNO[E.turno].toLowerCase(), semestre: fmt(prox),
     resumo: [`${cr(com(L.FEITA))} de ${cr([...ix.keys()])} créditos feitos`,
       `Atividades complementares: ${num(hs.ac)} de ${cur.horasComplementares} h`,
@@ -332,6 +333,77 @@ function imprimir() {
       .map(s => ({ semestre: fmt(s.semestre), materias: esc(s.ids.map(nome).join(', ')), creditos: cr(s.ids) })),
   });
   print();
+}
+
+// ---------- relatorio do que falta e planilha ----------
+function imprimirFalta() {
+  const ds = cur.disciplinas, hs = L.contarHoras(tab, E.atividades), soma = (l, k) => l.reduce((a, d) => a + d[k], 0);
+  const faltam = ds.filter(d => !E.st[d.id]), cursando = ds.filter(d => E.st[d.id] === L.CURSANDO);
+  const m = L.minimoSemestres(ix, E.st, E.atual, cur.creditosMax);
+  const conta = (nomeConta, tem, pede) => [nomeConta, ...[tem, pede, Math.max(0, pede - tem)].map(h => `${num(h)} h`)];
+  $('.relatorio').innerHTML = R.montarFalta({
+    curso: esc(cur.curso), data: dataBR(hoje()), turno: TURNO[E.turno].toLowerCase(),
+    resumo: [`${soma(ds.filter(d => E.st[d.id] === L.FEITA), 'creditos')} de ${soma(ds, 'creditos')} créditos feitos`,
+      `${plural(cursando.length, 'matéria', 'matérias')} em andamento`,
+      `${plural(faltam.length, 'matéria', 'matérias')} por fazer: ${soma(faltam, 'creditos')} créditos
+        e ${num(soma(faltam, 'horas'))} horas de aula`,
+      ...(m.semestres ? [`Pelo menos ${plural(m.semestres, 'semestre', 'semestres')} depois do ${fmt(E.atual)}`] : [])],
+    cursando: cursando.map(d => esc(d.nome)),
+    materias: faltam.map(d => [`${d.periodo}º`, esc(d.nome), d.creditos, sit(d.id) === 'liberada' ? 'Pode cursar'
+      : `Falta ${esc(L.faltando(ix, E.st, d.id).map(nome).join(' e '))}`]),
+    horas: [conta('Atividades complementares', hs.ac, cur.horasComplementares),
+      conta('Extensão', hs.ext, cur.horasExtensao)],
+    atividades: E.atividades.map(a => {
+      const t = tipoDe.get(a.tipo), informado = t.cada ? plural(a.horas, 'item', 'itens') : `${num(a.horas)} h`;
+      return [esc(a.nome), esc(t.nome), a.data && dataBR(a.data), informado, `${num(hs.vale[a.id])} h`];
+    }),
+  });
+  $('#relatorios').close();
+  print();
+}
+let planilha = null; // a que foi aberta e espera o aluno conferir: { materias, atividades }
+async function abrirPlanilha(campo) {
+  const [f] = campo.files, falha = m => { $('#relatorios').close(); toast(m); };
+  campo.value = '';
+  if (!f) return;
+  let p = null;
+  try { if (f.size < 5e6) p = await P.lerPlanilha(new Uint8Array(await f.arrayBuffer()), ix, tab); }
+  catch { return falha('Não consegui ler esse arquivo. Salve a planilha como .xlsx e tente de novo.'); }
+  if (!p) return falha('Não achei as colunas Matéria e Situação nem a lista de atividades nesse arquivo.');
+  const { avisos: atencao } = p, materias = [...p.materias].filter(([i, s]) => (E.st[i] || '') !== s);
+  let atividades = p.atividades && p.atividades.map(a => {
+    const limpa = limparAtividade(a);
+    if (!limpa) atencao.push(`Atividades, linha ${a.linha}: preencha a atividade, o tipo da lista e as horas.`);
+    else if (a.link && !limpa.link) atencao.push(`Atividades, linha ${a.linha}: o link não é um endereço da web.`);
+    return limpa;
+  }).filter(Boolean);
+  if (atividades?.length > MAX_ATIVIDADES) {
+    atencao.push(`Só cabem ${MAX_ATIVIDADES} atividades. As últimas ficam de fora.`);
+    atividades = atividades.slice(0, MAX_ATIVIDADES);
+  }
+  const semId = l => JSON.stringify(l.map(a => ({ ...a, id: '' })));
+  if (atividades && semId(atividades) === semId(E.atividades)) atividades = null;
+  const quais = s => materias.filter(x => x[1] === s).map(([i]) => esc(nome(i)));
+  const grupo = (t, l) => l.length ? [`<b>${t}:</b> ${l.join(', ')}`] : [];
+  const antes = E.atividades.length;
+  planilha = { materias, atividades };
+  $('#relatorios').innerHTML = R.janelaConferir({
+    mudancas: [...grupo('Ficam feitas', quais(L.FEITA)), ...grupo('Ficam cursando', quais(L.CURSANDO)),
+      ...grupo('Voltam para a fazer', quais('')),
+      ...(atividades ? [`<b>Atividades:</b> a lista de ${antes} dá lugar à da planilha,
+        com ${atividades.length}`] : [])],
+    avisos: atencao.map(esc), nada: !materias.length && !atividades,
+  });
+}
+function usarPlanilha() {
+  const { materias, atividades } = planilha;
+  $('#relatorios').close();
+  rasc = {};
+  mudar(() => {
+    for (const [i, s] of materias) { if (s) E.st[i] = s; else delete E.st[i]; delete E.escolhas[i]; }
+    if (atividades) E.atividades = atividades;
+    E.visto = true;
+  }, 'Planilha aberta. O que ela tem está na tela.');
 }
 
 function pintarPlano() {
@@ -571,6 +643,19 @@ document.addEventListener('click', e => {
       try { await O.baixarSite(dados); $('#offline').close(); toast('Arquivo baixado. Abra com dois cliques.'); }
       catch { $('#offline').close(); toast('Não deu para baixar. Confira a internet e tente de novo.'); }
     },
+    relatorios: () => {
+      const d = $('#relatorios');
+      planilha = null;
+      d.innerHTML = R.janelaRelatorios();
+      if (!d.open) d.showModal();
+    },
+    fecharrelatorios: () => $('#relatorios').close(),
+    imprimirfalta: imprimirFalta,
+    baixarplanilha: () => {
+      O.baixar(`grade-uemg-${hoje()}.xlsx`, P.TIPO_XLSX, P.criarPlanilha(cur, ix, tab, E, dataBR(hoje())));
+      $('#relatorios').close(); toast('Planilha baixada. Depois de preencher, abra por aqui.');
+    },
+    usarplanilha: usarPlanilha,
     texto: () => abrirTexto(b.dataset.texto),
     imprimir,
     vercaminho: () => { destino = alvo; irAba('plano'); $('#destino')?.scrollIntoView({ block: 'start' }); },
@@ -622,12 +707,13 @@ function abrirPeloEndereco() {
   if (Object.hasOwn(TEXTOS, qual)) abrirTexto(qual);
 }
 addEventListener('hashchange', abrirPeloEndereco);
-for (const d of ['#offline', '#textos']) {
+for (const d of ['#offline', '#textos', '#relatorios']) {
   $(d).addEventListener('click', e => { if (e.target === e.currentTarget) e.target.close(); });
 }
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset;
   if (t.id === 'abrir-copia') return void abrirCopia(t);
+  if (t.id === 'abrir-planilha') return void abrirPlanilha(t);
   if ('soturno' in k) { soTurno = t.checked; pintar(); return $('[data-soturno]').focus({ preventScroll: true }); }
   if ('meta' in k) { meta = +t.value; pintar(); return $('[data-meta]').focus({ preventScroll: true }); }
   if ('destino' in k) { destino = +t.value; pintar(); return $('[data-destino]').focus({ preventScroll: true }); }

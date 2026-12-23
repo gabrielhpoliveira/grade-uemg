@@ -113,6 +113,7 @@ dialog::backdrop{background:#00000080}
 .janela .link{font-size:inherit}
 .janela details>summary{margin:0}.janela details[open]>summary{margin-bottom:12px}
 .janela section{display:grid;gap:8px;justify-items:start}
+.janela ul{margin:0;padding-left:20px;overflow-wrap:anywhere}
 .botoes{display:flex;flex-wrap:wrap;gap:8px}
 .arquivo{position:relative;display:inline-block;cursor:pointer}
 .arquivo input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}

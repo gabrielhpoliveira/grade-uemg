@@ -10,6 +10,8 @@ Para a matrícula, ele monta um semestre sem choque de horário ou completa o qu
 
 Dá para usar sem conta: o progresso fica no seu navegador. A conta serve para abrir o mesmo progresso em outro aparelho. O botão "Usar sem internet" baixa o site em um arquivo para o computador e mostra como instalar no celular.
 
+Em "Relatórios", você imprime o que falta para formar e baixa uma planilha com as matérias e atividades. Dá para preencher a planilha e abrir de novo no site.
+
 Por enquanto só atende Engenharia de Computação. Os outros cursos de Divinópolis estão [no plano](docs/outros-cursos.md).
 
 ## Rodar no computador
