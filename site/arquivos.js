@@ -138,6 +138,31 @@ let marcados = new Set(), editando = null, ocupado = false;
 
 const hoje = (d = new Date()) => d.toLocaleDateString('sv-SE');
 const dataBR = d => d.split('-').reverse().join('/');
+// ---------- certificados das horas ----------
+export const acharArquivo = id => itens.find(a => a.id === id);
+// Guarda um arquivo que veio do registro de uma atividade. Devolve o id, ou avisa e devolve vazio
+export async function guardarCertificado(f, titulo, data) {
+  if (!f.size || f.size > MAX_ARQUIVO) {
+    app.toast(`O arquivo precisa ter até ${tamanho(MAX_ARQUIVO)} e não pode estar vazio.`);
+    return '';
+  }
+  const a = limparArquivo({
+    id: novoId(), nome: f.name.slice(-200), titulo, classe: 'certificado', data: data || hoje(),
+  });
+  let id = '';
+  await tentar(async () => {
+    await mudar([{ ...a, blob: new Blob([f], { type: tipoSeguro(f.name) }) }]);
+    ({ id } = a);
+    navigator.storage?.persist?.();
+  }, NAO_SALVOU);
+  return id;
+}
+export const baixarCertificados = ids => tentar(async () => {
+  const v = ids.map(acharArquivo).filter(Boolean);
+  baixar(`certificados-${hoje()}.zip`, 'application/zip', await montarPacote(v, nomeMateria));
+  app.toast(`ZIP com ${quantos(v.length)} pronto.`);
+}, 'Não deu para montar o ZIP. Tente com menos arquivos.');
+
 const quantos = n => `${n} ${n === 1 ? 'arquivo' : 'arquivos'}`;
 const nomeMateria = id => app.materias().find(d => d.id === id)?.nome || '';
 const visiveis = () => filtrar(itens, filtro);
@@ -311,6 +336,8 @@ export const ACOES_ARQUIVOS = {
     open(u, '_blank');
     setTimeout(() => URL.revokeObjectURL(u), 60000);
   },
+  // Na lista de horas: foto de iPhone e outros tipos nao abrem no navegador, entao baixa
+  arqver: b => ACOES_ARQUIVOS[ABRE[extensao(umDe(b).nome)] ? 'arqabrir' : 'arqbaixar'](b),
   arqbaixar: b => { const a = umDe(b); baixar(a.nome, a.blob.type, a.blob); },
   arqeditar: b => {
     editando = b.dataset.arq;

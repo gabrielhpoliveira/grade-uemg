@@ -4,6 +4,7 @@ import * as O from './offline.js';
 import { TEXTOS, janelaTexto } from './textos.js';
 import { montarRelatorio } from './relatorio.js';
 import { ACOES_ARQUIVOS, iniciarArquivos, pintarArquivos } from './arquivos.js';
+import * as H from './atividades.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,15 +36,12 @@ function limpar(o) {
   if (Array.isArray(o.atividades)) n.atividades = o.atividades.map(limparAtividade).filter(Boolean).slice(0, MAX_ATIVIDADES);
   // Antes o site guardava so o total de horas: vira um item na lista
   else for (const [k, tipo] of [['ac', 'v1'], ['ext', 'v2']]) if (+o[k] > 0) n.atividades.push(limparAtividade({ tipo, nome: 'Horas que eu já tinha anotado', horas: +o[k] }));
+  if (SEM.test(o.entrada)) n.entrada = o.entrada;
   n.visto = !!o.visto;
   return n;
 }
-const MAX_ATIVIDADES = 200;
-function limparAtividade(a) {
-  const nome = String(a?.nome ?? '').trim().slice(0, 120), horas = Math.round(Math.min(999, +a?.horas) * 10) / 10;
-  if (!nome || !(horas > 0) || !tipoDe.has(a.tipo)) return null;
-  return { id: typeof a.id === 'string' && /^\w{1,20}$/.test(a.id) ? a.id : novoId(), tipo: a.tipo, nome, horas, data: /^\d{4}-\d\d-\d\d$/.test(a.data) ? a.data : '', link: L.linkSeguro(a.link) };
-}
+const { MAX_ATIVIDADES } = H;
+const limparAtividade = a => H.limparAtividade(a, tipoDe, novoId);
 function salvar() {
   if (conta.eu) return guardar(E);
   try { localStorage.setItem(CHAVE, JSON.stringify(E)); }
@@ -128,7 +126,7 @@ function pintarGrade() {
     <div class="horas">
       <span>Atividades complementares: <b>${num(hs.ac)}</b> de ${cur.horasComplementares} h</span>
       <span>Extensão: <b>${num(hs.ext)}</b> de ${cur.horasExtensao} h</span>
-      <button class="link" data-acao="atividades">Registrar atividades</button>
+      <button class="link" data-acao="atividades">Ver e registrar horas</button>
     </div>`;
   $('.rola').scrollLeft = rolagem;
 }
@@ -452,66 +450,9 @@ function pintarHorario() {
     ${multi.length ? `<div class="bloco" style="margin-top:24px"><h2>Sua turma em cada matéria</h2><p class="suave">Mude aqui se você faz alguma em outro turno ou período.</p><ul class="lista">${multi.map(d => { const t = turmaDe(d.id, h, E.turmas[d.id]); return `<li><span style="flex:1;min-width:0"><b>${esc(d.nome)}</b><select data-minha="${d.id}" aria-label="Turma de ${esc(d.nome)}">${L.turmasDe(d, h).map(x => `<option value="${x.id}" ${x === t ? 'selected' : ''}>${esc(rotulo(x))}</option>`).join('')}</select></span></li>`; }).join('')}</ul></div>` : ''}`;
 }
 
-// ---------- atividades complementares e de extensao ----------
 const num = n => n.toLocaleString('pt-BR');
 const dataBR = d => d.split('-').reverse().join('/');
 const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso do aluno
-let rasc = {}; // o que esta no formulario, para nao perder quando a tela redesenha
-const NOME_CONTA = { ac: 'Complementares', ext: 'Extensão' };
-function dicaTipo() {
-  const t = tipoDe.get(rasc.tipo);
-  if (!t) return 'O tipo define quanto das horas é aproveitado.';
-  const vale = t.cada ? `Cada uma vale ${t.cada} h.` : t.limite ? `Aproveita ${t.pct}% das horas, até ${t.limite} h somando todas desse tipo.` : 'Entra com o total informado.';
-  return `${vale} Comprovante: ${t.comprovante[0].toLowerCase() + t.comprovante.slice(1)}.`;
-}
-const rotuloHoras = () => tipoDe.get(rasc.tipo)?.cada ? 'Quantidade' : 'Horas';
-function pintarAtividades() {
-  const r = L.contarHoras(tab, E.atividades), edita = E.atividades.some(a => a.id === rasc.id);
-  const grupos = c => tab.grupos.filter(g => g.conta === c);
-  const quadro = (c, total) => `<section class="meta"><h2>${NOME_CONTA[c]}</h2><p><span class="total">${num(r[c])}</span> de ${total} h</p>
-    <div class="barra" role="img" aria-label="${num(r[c])} de ${total} horas"><i class="f" style="width:${Math.min(100, r[c] / total * 100)}%"></i></div>
-    ${c === 'ac' ? `<dl>${grupos(c).filter(g => g.max || r.noGrupo[g.id]).map(g => `<div><dt>${g.nome}</dt><dd>${num(r.noGrupo[g.id] || 0)}${g.max ? ` de até ${g.max}` : ''} h</dd></div>`).join('')}</dl><p class="suave">O PPC pede pelo menos uma atividade de cada: extensão, ensino e pesquisa.</p>`
-      : '<p class="suave">São as horas de extensão do curso, separadas das complementares.</p>'}</section>`;
-  const lista = c => {
-    const as = E.atividades.filter(a => tab.grupos.find(g => g.id === tipoDe.get(a.tipo).grupo).conta === c).sort((a, b) => b.data.localeCompare(a.data));
-    return as.length ? `<div class="bloco"><h2>${NOME_CONTA[c]}</h2><ul class="lista">${as.map(a => {
-      const t = tipoDe.get(a.tipo), g = tab.grupos.find(x => x.id === t.grupo), v = r.vale[a.id];
-      return `<li><span class="oque"><b>${esc(a.nome)}</b><small>${c === 'ac' ? g.nome + ': ' : ''}${esc(t.nome)}${a.data ? `, ${dataBR(a.data)}` : ''}</small>${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(new URL(a.link).hostname.replace(/^www\./, ''))}</a>` : ''}</span>
-        <span class="cr">${t.cada ? plural(a.horas, 'item', 'itens') : num(a.horas) + ' h'}, ${v ? `vale ${num(v)} h` : 'passou do limite'}</span>
-        <span class="acoes"><button class="link" data-acao="editar" data-at="${a.id}" aria-label="Editar ${esc(a.nome)}">Editar</button><button class="link" data-acao="remover" data-at="${a.id}" aria-label="Remover ${esc(a.nome)}">Remover</button></span></li>`;
-    }).join('')}</ul></div>` : '';
-  };
-  $('#atividades').innerHTML = `<div class="duas"><div>
-      <div class="metas">${quadro('ac', cur.horasComplementares)}${quadro('ext', cur.horasExtensao)}</div>
-      ${E.atividades.length ? lista('ac') + lista('ext') : '<p class="vazio bloco">Nenhuma atividade registrada. Anote palestras, cursos, monitoria e projetos para saber quanto falta.</p>'}
-      <p class="suave">Estimativa pela tabela do ${esc(tab.fonte)}. Quem valida as horas é a coordenação.</p></div>
-    <form class="lado" id="f-atividade" autocomplete="off"><h2>${edita ? 'Editar atividade' : 'Registrar atividade'}</h2>
-      <label class="campo">O que você fez<input name="nome" maxlength="120" required value="${esc(rasc.nome || '')}"></label>
-      <label class="campo">Tipo<select name="tipo" required><option value="">Escolha</option>${tab.grupos.map(g => `<optgroup label="${NOME_CONTA[g.conta]}${g.nome === NOME_CONTA[g.conta] || g.id === 'cur' ? '' : ': ' + g.nome.toLowerCase()}">${tab.tipos.filter(t => t.grupo === g.id).map(t => `<option value="${t.id}" ${t.id === rasc.tipo ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-      <p class="suave dica" id="dica-tipo">${esc(dicaTipo())}</p>
-      <div class="par"><label class="campo"><span id="rot-horas">${rotuloHoras()}</span><input name="horas" type="number" min="0.5" max="999" step="0.5" inputmode="decimal" required value="${esc(rasc.horas ?? '')}"></label>
-        <label class="campo">Data (opcional)<input name="data" type="date" value="${esc(rasc.data || '')}"></label></div>
-      <label class="campo">Link do certificado (opcional)<input name="link" inputmode="url" maxlength="500" placeholder="drive.google.com/..." value="${esc(rasc.link || '')}"></label>
-      <p class="alerta" role="alert" hidden></p>
-      <button class="btn principal">${edita ? 'Salvar mudanças' : 'Registrar'}</button>${edita ? '<button type="button" class="btn" data-acao="cancelar">Cancelar</button>' : ''}</form></div>`;
-}
-document.addEventListener('input', e => {
-  if (e.target.form?.id !== 'f-atividade') return;
-  rasc[e.target.name] = e.target.value;
-  if (e.target.name === 'tipo') { $('#dica-tipo').textContent = dicaTipo(); $('#rot-horas').textContent = rotuloHoras(); }
-});
-document.addEventListener('submit', e => {
-  if (e.target.id !== 'f-atividade') return;
-  e.preventDefault();
-  const falha = m => { const a = e.target.querySelector('.alerta'); a.textContent = m; a.hidden = false; };
-  const a = limparAtividade(rasc), i = E.atividades.findIndex(x => x.id === rasc.id);
-  if (!a) return falha('Preencha o que você fez, o tipo e as horas.');
-  if (rasc.link?.trim() && !a.link) return falha('Esse link não parece um endereço da web. Copie de novo.');
-  if (i < 0 && E.atividades.length >= MAX_ATIVIDADES) return falha(`O limite é de ${MAX_ATIVIDADES} atividades.`);
-  rasc = {};
-  mudar(() => { if (i < 0) E.atividades.push(a); else E.atividades[i] = a; }, i < 0 ? 'Atividade registrada.' : 'Atividade atualizada.');
-  $('#f-atividade [name=nome]').focus({ preventScroll: true });
-});
 
 let aba = 'grade';
 function pintar() {
@@ -523,11 +464,12 @@ function pintar() {
     : k.turma ? `[data-turma="${k.turma}"]` : k.minha ? `[data-minha="${k.minha}"]` : k.p ? `[data-p="${k.p}"]` : k.objetivo ? `[data-objetivo="${k.objetivo}"]` : k.acao === 'turno' ? `[data-acao="turno"][data-turno="${k.turno}"]` : k.acao === 'situacao' ? `[data-acao="situacao"][data-v="${k.v}"]` : null;
   const abertos = [...document.querySelectorAll('#plano details')].map(d => d.open && d.querySelector('summary').textContent.split('(')[0]);
   pintarResumo();
+  $('#resumo').hidden = aba === 'atividades' || aba === 'arquivos'; // creditos nao ajudam nessas abas
   document.querySelectorAll('[role=tab]').forEach(t => { const on = t.dataset.aba === aba; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.dataset.aba).hidden = !on; });
   if (aba === 'grade') pintarGrade();
   if (aba === 'plano') { pintarPlano(); document.querySelectorAll('#plano details').forEach(d => { d.open = abertos.includes(d.querySelector('summary').textContent.split('(')[0]); }); }
   if (aba === 'horario') pintarHorario();
-  if (aba === 'atividades') pintarAtividades();
+  if (aba === 'atividades') H.pintarAtividades();
   if (aba === 'arquivos') pintarArquivos();
   pintarDetalhe();
   if (aba === 'grade') focar(alvo);
@@ -549,9 +491,7 @@ document.addEventListener('click', e => {
     situacao: () => marcar(alvo, b.dataset.v),
     turno: () => { const t = b.dataset.turno; if (t === E.turno) return; mudar(() => { E.turno = t; E.turmas = {}; for (const i in E.escolhas) E.escolhas[i] = ''; fH.turno = null; }, `Turmas da ${TURNO[t].toLowerCase()} em primeiro lugar.`); },
     atividades: () => { irAba('atividades'); scrollTo({ top: 0 }); },
-    editar: () => { rasc = { ...E.atividades.find(a => a.id === b.dataset.at) }; pintarAtividades(); $('#f-atividade').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('#f-atividade [name=nome]').focus({ preventScroll: true }); },
-    cancelar: () => { rasc = {}; pintarAtividades(); },
-    remover: () => { const i = b.dataset.at; if (rasc.id === i) rasc = {}; mudar(() => { E.atividades = E.atividades.filter(a => a.id !== i); }, 'Atividade removida.'); },
+    ...H.ACOES_ATIVIDADES,
     montar: () => sugerirPlano(b.dataset.objetivo),
     usarcaminho: () => {
       const st = L.fechar(E.st, new Set(E.naoPassei)), n = +$('[data-meta]').value;
@@ -610,7 +550,7 @@ async function abrirCopia(campo) {
   if (!f) return;
   $('#offline').close();
   if (!p) return toast('Esse arquivo não é uma cópia do progresso.');
-  rasc = {}; alvo = null;
+  H.limparRascunho(); alvo = null;
   mudar(() => { E = limpar(p); }, 'Cópia aberta. O progresso dela está na tela.');
 }
 function abrirTexto(qual) {
@@ -625,7 +565,7 @@ function abrirPeloEndereco() {
   if (Object.hasOwn(TEXTOS, qual)) abrirTexto(qual);
 }
 addEventListener('hashchange', abrirPeloEndereco);
-for (const d of ['#offline', '#textos']) {
+for (const d of ['#offline', '#textos', '#registro']) {
   $(d).addEventListener('click', e => { if (e.target === e.currentTarget) e.target.close(); });
 }
 document.addEventListener('change', e => {
@@ -683,9 +623,9 @@ const semDesfazer = () => { $('#toast').hidden = true; desfazer = null; }; // de
 const doNavegador = () => { try { return limpar(JSON.parse(localStorage.getItem(CHAVE))); } catch { return novo(); } };
 const ponte = {
   toast, turno: () => E.turno,
-  carregar: d => { semDesfazer(); E = limpar(d); if (!E.atividades.some(a => a.id === rasc.id)) delete rasc.id; pintar(); },
+  carregar: d => { semDesfazer(); E = limpar(d); H.soltarRascunho(); pintar(); },
   adotar: turno => { semDesfazer(); E = doNavegador(); if (turno) E.turno = turno; try { localStorage.removeItem(CHAVE); } catch { /* sem dados salvos */ } pintar(); return E; },
-  semConta: () => { semDesfazer(); rasc = {}; alvo = null; E = doNavegador(); pintar(); },
+  semConta: () => { semDesfazer(); H.limparRascunho(); alvo = null; E = doNavegador(); pintar(); },
 };
 
 const arquivos = embutido?.arquivos || {}; // o que foi lido, para o arquivo sem internet levar igual
@@ -705,8 +645,13 @@ try {
     <p><button class="link" data-acao="texto" data-texto="privacidade">Privacidade</button>
       <button class="link" data-acao="texto" data-texto="termos">Termos de uso</button></p>`;
   if (embutido) { conta.existe = false; $('#b-offline').textContent = 'Guardar cópia'; } else O.prepararCelular();
+  H.iniciarAtividades({
+    esc, toast, num, dataBR, hoje, plural, mudar, novoId, limparAtividade, cur, tab, tipoDe, progresso: () => E,
+    faltamSemestres: () => Object.keys(E.st).length && L.minimoSemestres(ix, E.st, E.atual, cur.creditosMax).semestres,
+  });
   pintar();
-  iniciarArquivos({ esc, toast, materias: () => cur.disciplinas });
+  iniciarArquivos({ esc, toast, materias: () => cur.disciplinas })
+    .then(() => { if (aba === 'atividades') H.pintarAtividades(); });
   if (!embutido) await iniciar(ponte);
   if (location.hash.startsWith('#g=')) { lerLink(); pintar(); }
   abrirPeloEndereco();

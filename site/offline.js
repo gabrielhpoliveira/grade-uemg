@@ -1,7 +1,7 @@
 // Uso sem internet: arquivo unico para o computador, site guardado no celular e copia do progresso em JSON.
 // As funcoes de montar e ler nao mexem na pagina, para os testes usarem as mesmas.
 export const MODULOS = ['logica.js', 'conta.js', 'offline.js', 'textos.js', 'relatorio.js', 'zip.js', 'arquivos.js',
-  'app.js'];
+  'atividades.js', 'app.js'];
 const TIPO_COPIA = 'copia-grade-uemg';
 // O arquivo baixado nao pode se conectar a nada: quem confere o codigo ve aqui a garantia
 const TRAVA = 'default-src \'none\'; script-src \'unsafe-inline\' data:; style-src \'unsafe-inline\'; '

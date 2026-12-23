@@ -1,5 +1,5 @@
 // Privacidade e termos de uso. Mudou o que o site guarda? Mude aqui e a data no mesmo PR.
-const DATA = '22/12/2026';
+const DATA = '23/12/2026';
 const REPO = 'https://github.com/grade-uemg/grade-uemg';
 const EMAIL = 'gradeuemg.suporte@gmail.com';
 const fora = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
@@ -8,10 +8,12 @@ const parte = (t, ...ps) => `<section><h3>${t}</h3>${ps.map(p => `<p>${p}</p>`).
 const PRIVACIDADE = [
   parte('Sem conta', 'O que você marca fica só neste navegador. Nada é enviado para o site.',
     'O link do seu progresso leva as matérias e o total de horas. Quem receber o link vê isso.'),
-  parte('Arquivos', 'O que você guarda na aba Arquivos fica só neste navegador, mesmo com conta. O site não recebe '
+  parte('Arquivos', 'O que você guarda na aba Arquivos ou anexa a uma atividade fica só neste navegador, '
+    + 'mesmo com conta. O site não recebe '
     + 'nem consegue ver. Quem usa o mesmo aparelho consegue, e sair da conta não apaga.'),
   parte('Com conta', 'O site guarda seu nome, seu e-mail, a data de criação e o que você preencher: matérias, '
-    + 'planos e atividades, com os links dos certificados. A senha é guardada embaralhada, e ninguém consegue ler.',
+    + 'planos, semestre de entrada e atividades, com os links dos certificados. '
+    + 'A senha é guardada embaralhada, e ninguém consegue ler.',
   'Isso serve só para você abrir seu progresso em outro aparelho. O e-mail serve para entrar e para criar uma '
     + 'senha nova. O link de senha é enviado pelo Gmail, do Google.'),
   parte('Cookies', 'Ao entrar na conta, o site usa um cookie para manter você conectado, por até 180 dias. '

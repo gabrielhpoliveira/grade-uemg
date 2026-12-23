@@ -1,6 +1,6 @@
 # Ideia: horas complementares com certificados
 
-Situação: idealização. Nada além do que está em "O que já existe" foi programado.
+Situação: em uso desde 23/12/2026, menos a ficha oficial preenchida (etapa 7). O anexo ficou só no aparelho do aluno, e não na VPS. O texto abaixo é a ideia original.
 Fonte das regras: PPC 2019, lido em 21/12/2026. As páginas citadas são as impressas no documento.
 
 ## O que é
