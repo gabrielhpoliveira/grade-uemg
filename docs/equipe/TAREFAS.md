@@ -8,7 +8,6 @@ O que está em andamento aparece nos ramos `gabriel/...` e `junior/...`. A visã
 - `pequena` Baixar a cópia das contas para o computador com `bash vps/baixar-copia.sh`. A cópia diária já roda na VPS.
 - `pequena` Ligar o envio de senha nova na VPS, com o Gmail do site, como explica a [operação](../operacao.md#senha-esquecida). Depois, pedir um link no site e conferir se chega.
 - `pequena` Proteger `main` e `desenvolvimento` no GitHub (Settings, Rules): exigir PR e as verificações `testar`, `ramos` e `estilo`, e proibir push forçado e exclusão. Proteger `publicado` só contra exclusão, porque o Actions precisa de push forçado nele.
-- `pequena` Colocar o e-mail do site em `site/textos.js`, como contato de privacidade.
 
 ## Próximas
 

@@ -33,6 +33,8 @@ Para ligar o envio:
 bash vps/configurar-email.sh
 ```
 
+No PowerShell do Windows, `bash` pode abrir outro programa. Use `& "C:\Program Files\Git\bin\bash.exe" vps/configurar-email.sh`.
+
 A senha de app fica só na VPS, em `/etc/grade-contas/email.env`, que só o administrador lê. Trocar a senha do Gmail cancela a senha de app: crie outra e rode o comando de novo.
 
 Se o e-mail não chegar, veja se houve falha no envio. O registro não mostra o endereço do aluno:
