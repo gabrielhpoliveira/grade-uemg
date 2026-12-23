@@ -110,7 +110,9 @@ const TELAS = {
     <p><button class="link" data-tela="entrar">Voltar para entrar</button></p>`,
   enviado: () => `<h2>Confira seu e-mail</h2>
     <p role="status">Se existe uma conta com esse e-mail, o link chega em alguns minutos. Ele vale por 1 hora.</p>
-    <p class="suave">Não chegou? Olhe o spam e confira se digitou o e-mail certo.</p>
+    <p><b>Olhe também a pasta de spam.</b> O e-mail vem de "Grade UEMG". Se ele estiver lá, marque
+      "Não é spam" para o link abrir.</p>
+    <p class="suave">Não chegou? Confira se digitou o mesmo e-mail da sua conta.</p>
     <p><button class="link" data-tela="esqueci">Tentar de novo</button></p>`,
   criar: () => `<h2>Criar conta</h2><p class="suave">Seu progresso fica guardado e abre em qualquer aparelho. O que você já marcou aqui vai junto.</p><form data-form="criar">
       ${campo('Nome', 'nome', 'text', 'name', 'minlength="2" maxlength="80"')}${campo('E-mail', 'email', 'email', 'username', 'maxlength="200"')}${campo('Senha, com pelo menos 8 caracteres', 'senha', 'password', 'new-password', NOVA)}
