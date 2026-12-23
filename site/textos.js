@@ -1,6 +1,7 @@
 // Privacidade e termos de uso. Mudou o que o site guarda? Mude aqui e a data no mesmo PR.
 const DATA = '22/12/2026';
 const REPO = 'https://github.com/grade-uemg/grade-uemg';
+const EMAIL = 'gradeuemg.suporte@gmail.com';
 const fora = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 const parte = (t, ...ps) => `<section><h3>${t}</h3>${ps.map(p => `<p>${p}</p>`).join('')}</section>`;
 
@@ -20,8 +21,7 @@ const PRIVACIDADE = [
     + 'Pode existir uma cópia fora dele, só para emergência, trocada por uma mais nova.'),
   parte('Seus direitos', 'Pela LGPD, você pode ver, corrigir, levar e apagar seus dados. Em "Sua conta", '
     + 'você baixa tudo em um arquivo e apaga a conta na hora.',
-  `Para corrigir o nome ou o e-mail, ou tirar uma dúvida, ${fora(REPO + '/issues', 'abra um pedido no GitHub')}. `
-    + 'Essa página é pública: não escreva dados pessoais nela.'),
+  `Para corrigir o nome ou o e-mail, ou tirar uma dúvida, escreva para <a href="mailto:${EMAIL}">${EMAIL}</a>.`),
 ];
 const TERMOS = [
   parte('O que é', 'Um site gratuito, feito por alunos, sem vínculo oficial com a UEMG. Ele ajuda a planejar o curso '
