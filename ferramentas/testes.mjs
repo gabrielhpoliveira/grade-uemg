@@ -5,6 +5,7 @@ import * as L from '../site/logica.js';
 import * as O from '../site/offline.js';
 import * as R from '../site/relatorio.js';
 import * as A from '../site/arquivos.js';
+import * as T from '../site/atividades.js';
 import { crc32, criarZip, lerZip } from '../site/zip.js';
 import { deflateRawSync } from 'node:zlib';
 const le = f => JSON.parse(fs.readFileSync(new URL('../site/dados/' + f, import.meta.url)));
@@ -48,6 +49,59 @@ test('horas: cada modalidade vale no maximo 90 h', () => {
 test('tabela de atividades consistente', () => {
   assert.equal(new Set(tab.tipos.map(t => t.id)).size, tab.tipos.length);
   tab.tipos.forEach(t => assert.ok(tab.grupos.some(g => g.id === t.grupo) && t.pct > 0 && t.pct <= 100, t.id));
+});
+const PRECISA = { ac: 150, ext: 405 }, feito = (...l) => l.map((a, i) => ({ id: `a${i}`, nome: 'x', ...a }));
+test('horas: a tela sabe por que cortou', () => {
+  const as = feito({ tipo: 'e8', horas: 200 }, { tipo: 'e8', horas: 50 }, { tipo: 'e3', horas: 10 });
+  const r = L.contarHoras(tab, as);
+  assert.deepEqual(r.vale, { a0: 20, a1: 0, a2: 10 });
+  const t = tab.tipos.find(x => x.id === 'e8'), g = tab.grupos.find(x => x.id === 'ext');
+  assert.equal(T.explicarConta(t, g, { horas: 200 }, 20, r.passos.a0),
+    '20% de 200 h = 40 h, mas o limite desse tipo é 20 h.');
+  assert.match(T.explicarConta(t, g, { horas: 50 }, 0, r.passos.a1), /já chegou ao limite de 20 h/);
+  assert.equal(r.passos.a2.limite, null);
+});
+test('horas: o que a coordenacao aceitou substitui a estimativa, e a recusada nao conta', () => {
+  const r = L.contarHoras(tab, feito({ tipo: 'e8', horas: 100 },
+    { tipo: 'e8', horas: 100, situacao: 'validada', validadas: 15 }, { tipo: 'n1', horas: 50, situacao: 'recusada' }));
+  assert.deepEqual(r.vale, { a0: 5, a1: 15, a2: 0 }); assert.equal(r.validadas.ac, 15);
+  assert.equal(L.contarHoras(tab, feito({ tipo: 'n5', horas: 40, situacao: 'validada' })).validadas.ac, 32);
+});
+test('horas: a mesma atividade pode contar tambem na extensao do curso', () => {
+  const r = L.contarHoras(tab, feito({ tipo: 'e1', horas: 100, tambem: 'x1' }));
+  assert.equal(r.ac, 10); assert.equal(r.ext, 100);
+  const as = feito({ tipo: 'x1', horas: 100, tambem: 'e1', fora: true });
+  assert.equal(L.contarHoras(tab, as).ac, 10); assert.equal(L.pendenciasHoras(tab, as, PRECISA).fora, 10);
+});
+test('horas: 150 h sem pesquisa e sem horas fora ainda tem pendencia', () => {
+  const as = feito({ tipo: 'e3', horas: 40, fora: false, link: 'x' }, { tipo: 'e5', horas: 100, fora: false },
+    { tipo: 'n1', horas: 100, fora: false, data: '2015-05-01' }, { tipo: 'n2', horas: 100 });
+  const p = L.pendenciasHoras(tab, as, PRECISA, '2024/1');
+  assert.deepEqual(p.vazias, ['pes']); assert.equal(p.faltaFora, 30); assert.deepEqual(p.antes, ['a2']);
+  assert.deepEqual(p.semComprovante, ['a1', 'a2', 'a3']); assert.deepEqual(p.semLugar, ['a3']);
+  assert.equal(p.ac, 10); assert.equal(p.extensaoDispensada, false);
+  assert.ok(L.pendenciasHoras(tab, [], PRECISA, '2019/2').extensaoDispensada);
+});
+test('horas: procurar o tipo por palavra do dia a dia, sem acento e no plural', () => {
+  const acha = s => L.procurarTipos(tab, s).map(t => t.id);
+  assert.deepEqual(acha('hackathon'), ['n3']); assert.ok(acha('estagio').includes('n1'));
+  assert.ok(acha('Palestras').includes('e6')); assert.ok(acha('curso online').includes('n5'));
+  assert.equal(acha('').length, tab.tipos.length); assert.deepEqual(acha('xyz'), []);
+  assert.deepEqual(acha('estagio não obrigatório'), ['n1']); assert.ok(!acha('curso').includes('x8'));
+});
+test('horas: sugere so tipo que ainda tem espaco', () => {
+  const l = L.tiposComEspaco(tab, conta([['n1', 100], ['n2', 100], ['x1', 100]]), 'ac');
+  assert.ok(!l.some(x => x.t.id === 'n1')); assert.equal(l.find(x => x.t.id === 'n3').livre, 10);
+  assert.ok(l.every(x => x.g.conta === 'ac'));
+});
+test('atividade: dado antigo continua igual e campo estranho sai', () => {
+  const tipoDe = new Map(tab.tipos.map(t => [t.id, t])), limpa = a => T.limparAtividade(a, tipoDe, () => 'novo');
+  const antiga = { id: 'abc', tipo: 'e8', nome: 'EJ', horas: 20, data: '2025-01-01', link: 'https://a.com/' };
+  assert.deepEqual(limpa(antiga), antiga);
+  assert.deepEqual(limpa({ ...antiga, fora: 'sim', situacao: 'toString', tambem: 'n1', arquivos: ['<b>'] }), antiga);
+  assert.equal(limpa({ ...antiga, situacao: 'validada', validadas: '' }).validadas, undefined);
+  assert.equal(limpa({ ...antiga, situacao: 'validada', validadas: 0 }).validadas, 0);
+  assert.equal(limpa({ ...antiga, nome: ' ' }), null);
 });
 test('link: so endereco da web', () => {
   assert.equal(L.linkSeguro('drive.google.com/x'), 'https://drive.google.com/x'); assert.equal(L.linkSeguro('http://a.com'), 'http://a.com/');

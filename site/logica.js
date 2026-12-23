@@ -89,18 +89,79 @@ export function minimoSemestres(ix, st, atual, teto = 32) {
   return { semestres: Math.max(max, porCredito), cadeia: max >= porCredito ? cadeia : [] };
 }
 
+// ---------- horas complementares e de extensao ----------
+const r1 = x => Math.round(x * 10) / 10;
 // Quanto cada atividade vale pelo PPC: percentual aproveitado, limite do tipo e limite da modalidade.
-// atividades: [{ id, tipo, horas }]; nos tipos com "cada" (ex.: artigo), horas e a quantidade
+// atividades: [{ id, tipo, horas, situacao, validadas, tambem }]; nos tipos com "cada" (ex.: artigo), horas e a
+// quantidade. Vale mais o que a coordenacao aceitou: por isso as validadas entram primeiro e gastam o limite antes.
+// "tambem" e o tipo da outra conta em que a mesma atividade de extensao e usada (PPC, pagina 130).
+// passos[id]: { bruto, limite: 'tipo' ou 'grupo' quando cortou, sobra }, para a tela explicar a conta
 export function contarHoras(tab, atividades) {
   const tipos = new Map(tab.tipos.map(t => [t.id, t])), grupos = new Map(tab.grupos.map(g => [g.id, g]));
-  const noTipo = {}, noGrupo = {}, vale = {}, total = { ac: 0, ext: 0 }, r1 = x => Math.round(x * 10) / 10;
-  for (const a of atividades) {
-    const t = tipos.get(a.tipo), g = grupos.get(t.grupo);
-    const v = r1(Math.max(0, Math.min(a.horas * (t.cada || 1) * t.pct / 100, (t.limite ?? Infinity) - (noTipo[t.id] || 0), (g.max ?? Infinity) - (noGrupo[g.id] || 0))));
-    vale[a.id] = v;
-    noTipo[t.id] = r1((noTipo[t.id] || 0) + v); noGrupo[g.id] = r1((noGrupo[g.id] || 0) + v); total[g.conta] = r1(total[g.conta] + v);
+  const noTipo = {}, noGrupo = {}, vale = {}, valeTambem = {}, passos = {}, passosTambem = {};
+  const total = { ac: 0, ext: 0 }, validadas = { ac: 0, ext: 0 };
+  const somar = (a, idTipo, aceitas) => {
+    const t = tipos.get(idTipo), g = grupos.get(t.grupo), bruto = r1(a.horas * (t.cada || 1) * t.pct / 100);
+    const noT = r1((t.limite ?? Infinity) - (noTipo[t.id] || 0)), noG = r1((g.max ?? Infinity) - (noGrupo[g.id] || 0));
+    const sobra = Math.max(0, Math.min(noT, noG));
+    const v = a.situacao === 'recusada' ? 0 : aceitas ?? r1(Math.min(bruto, sobra));
+    noTipo[t.id] = r1((noTipo[t.id] || 0) + v); noGrupo[g.id] = r1((noGrupo[g.id] || 0) + v);
+    total[g.conta] = r1(total[g.conta] + v);
+    if (aceitas != null || (a.situacao === 'validada' && idTipo === a.tipo) || t.grupo === 'acv' || t.grupo === 'exv') validadas[g.conta] = r1(validadas[g.conta] + v);
+    return { v, passo: { bruto, sobra, limite: bruto <= sobra ? null : noT <= noG ? 'tipo' : 'grupo' } };
+  };
+  const aceitas = a => a.situacao === 'validada' ? a.validadas ?? null : null;
+  for (const a of [...atividades].sort((x, y) => (aceitas(y) != null) - (aceitas(x) != null))) {
+    const { v, passo } = somar(a, a.tipo, aceitas(a));
+    vale[a.id] = v; passos[a.id] = passo;
+    // A coordenacao valida as duas contas em separado: a segunda continua sendo estimativa
+    if (a.tambem) ({ v: valeTambem[a.id], passo: passosTambem[a.id] } = somar(a, a.tambem, null));
   }
-  return { ...total, vale, noGrupo };
+  return { ...total, vale, valeTambem, passos, passosTambem, noGrupo, noTipo, validadas };
+}
+export const temComprovante = a => !!(a.link || a.arquivos?.length);
+// Primeiro dia do semestre. Folga de proposito: a data das aulas muda todo ano
+export const inicioDoSemestre = s => s && s.replace('/', '-').replace(/-1$/, '-01-01').replace(/-2$/, '-07-01');
+// O que ainda falta nas horas. precisa: { ac, ext }; entrada: semestre em que comecou o curso, ou vazio
+export function pendenciasHoras(tab, atividades, precisa, entrada = '') {
+  const r = contarHoras(tab, atividades), grupoDe = new Map(tab.tipos.map(t => [t.id, t.grupo]));
+  const conta = a => tab.grupos.find(g => g.id === grupoDe.get(a.tipo)).conta;
+  const ativas = atividades.filter(a => a.situacao !== 'recusada');
+  const jaValidada = a => a.situacao === 'validada' || /v$/.test(grupoDe.get(a.tipo));
+  const ac = ativas.filter(a => a.tambem || conta(a) === 'ac');
+  const naAc = a => (conta(a) === 'ac' ? r.vale : r.valeTambem)[a.id];
+  const fora = r1(ac.filter(a => a.fora).reduce((s, a) => s + naAc(a), 0));
+  const comecou = inicioDoSemestre(entrada);
+  return {
+    ac: r1(Math.max(0, precisa.ac - r.ac)), ext: r1(Math.max(0, precisa.ext - r.ext)),
+    // Horas ja validadas nao dizem de que modalidade sao, entao com elas nao da para afirmar que falta
+    vazias: tab.grupos.filter(g => g.conta === 'ac' && g.max && !r.noGrupo[g.id]).map(g => g.id),
+    semModalidade: r.noGrupo.acv || 0,
+    fora, faltaFora: r1(Math.max(0, tab.regras.fora - fora)),
+    semLugar: ac.filter(a => a.fora == null).map(a => a.id),
+    semComprovante: ativas.filter(a => !jaValidada(a) && !temComprovante(a)).map(a => a.id),
+    antes: comecou ? ativas.filter(a => a.data && a.data < comecou).map(a => a.id) : [],
+    extensaoDispensada: !!entrada && entrada < tab.regras.extensaoDesde,
+  };
+}
+// Tipos em que ainda cabem horas, primeiro os que rendem mais para o mesmo esforco. r: o que contarHoras devolveu
+export function tiposComEspaco(tab, r, conta) {
+  return tab.tipos.filter(t => t.limite).map(t => {
+    const g = tab.grupos.find(x => x.id === t.grupo);
+    const livre = r1(Math.min(t.limite - (r.noTipo[t.id] || 0), (g.max ?? Infinity) - (r.noGrupo[g.id] || 0)));
+    return { t, g, livre };
+  }).filter(x => x.g.conta === conta && x.livre > 0).sort((a, b) => b.livre * b.t.pct - a.livre * a.t.pct);
+}
+// Procura o tipo por qualquer palavra, sem acento. Sem texto, devolve todos
+export function procurarTipos(tab, texto) {
+  const simples = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const termos = simples(texto).split(/\s+/).filter(x => x.length > 1 && !/^(de|do|da|em|no|na|um|uma|com|para)$/.test(x));
+  // "palestras" acha "palestra": compara pelo comeco, sem o s do plural
+  return tab.tipos.filter(t => {
+    const g = tab.grupos.find(x => x.id === t.grupo); // "Extensao do curso" faria "curso" achar a conta toda
+    const palavras = simples(`${t.nome} ${t.busca || ''} ${g.max ? g.nome : ''}`).split(/[^a-z\d]+/);
+    return termos.every(x => palavras.some(p => p.startsWith(x.replace(/s$/, ''))));
+  });
 }
 // So aceita endereco da web: "javascript:" e afins viram vazio
 export function linkSeguro(s) {

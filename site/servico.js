@@ -2,7 +2,7 @@
 // Uma versao inteira por vez: misturar arquivo novo com antigo deixaria a pagina em branco.
 const PREFIXO = 'grade-uemg-', SEM_VERSAO = PREFIXO + 'sem-versao';
 const ARQUIVOS = ['./', 'estilo.css', 'app.js', 'logica.js', 'conta.js', 'offline.js', 'textos.js', 'relatorio.js',
-  'zip.js', 'arquivos.js',
+  'zip.js', 'arquivos.js', 'atividades.js',
   'icone.svg', 'icone-192.png', 'icone-512.png', 'icone-cheio.png', 'manifesto.json',
   'dados/curriculo.json', 'dados/semestres.json', 'dados/atividades.json'];
 
