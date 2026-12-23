@@ -86,7 +86,7 @@ function pintarResumo() {
   const ds = cur.disciplinas, soma = f => ds.filter(f).reduce((a, d) => a + d.creditos, 0);
   const tot = soma(() => 1), f = soma(d => E.st[d.id] === L.FEITA), c = soma(d => E.st[d.id] === L.CURSANDO);
   const conta = s => ds.filter(d => sit(d.id) === s).length;
-  const m = L.minimoSemestres(ix, E.st, E.atual, cur.creditosMax);
+  const { min } = previsao(L.fechar(E.st, new Set(E.naoPassei)));
   const zero = !Object.keys(E.st).length;
   $('#resumo').innerHTML = `
     <div class="barra" role="img" aria-label="${f} de ${tot} créditos feitos, ${c} em andamento"><i class="f" style="width:${f / tot * 100}%"></i><i class="c" style="width:${c / tot * 100}%"></i></div>
@@ -95,7 +95,7 @@ function pintarResumo() {
       <span><b>${conta('cursando')}</b> cursando</span>
       <span><b>${conta('liberada')}</b> liberadas</span>
       <span><b>${conta('travada')}</b> travadas</span>
-      ${zero ? '' : m.semestres ? `<span title="${esc(m.cadeia.map(nome).join(' → '))}">Faltam pelo menos <b>${plural(m.semestres, 'semestre', 'semestres')}</b> depois deste</span>` : c ? '<span>Último semestre de matérias</span>' : '<span><b>Todas as matérias feitas</b></span>'}
+      ${zero ? '' : min ? `<span>Dá para terminar as matérias no <b>${fmt(daqui(min))}</b></span>` : c ? '<span>Último semestre de matérias</span>' : '<span><b>Todas as matérias feitas</b></span>'}
       <div class="turno"><span id="r-turno">Estudo de</span><div class="seg" role="group" aria-labelledby="r-turno">${Object.entries(TURNO).map(([v, t]) => `<button data-acao="turno" data-turno="${v}" aria-pressed="${E.turno === v}">${t.toLowerCase()}</button>`).join('')}</div></div>
     </div>
     ${zero ? `<div class="comeco"><label for="ate">Para começar rápido, já concluí tudo até o</label>
@@ -190,6 +190,7 @@ function pintarDetalhe() {
 // ---------- montar o semestre ----------
 const OBJETIVOS = {
   regular: ['Ficar em dia', 'Primeiro as atrasadas, depois as do seu período.'],
+  leve: ['Mais leve sem atrasar', 'A menor carga que achei que ainda termina o curso o mais cedo possível.'],
   maximo: ['Pegar o máximo', 'O maior número de créditos que couber, sem deixar as atrasadas para trás.'],
   completar: ['Completar meu plano', 'Mantém o que você marcou e enche com o que couber.'],
 };
@@ -202,11 +203,13 @@ function sugerirPlano(objetivo) {
     for (const [i, t] of Object.entries(E.escolhas)) fixas.set(+i, turmaDe(+i, h, t) || null);
   }
   const st = L.fechar(E.st, new Set(E.naoPassei));
-  const r = L.sugerir(ix, st, prox, h, { objetivo, turno: turnoAceito(), teto: cur.creditosMax, fixas });
+  const op = { objetivo, turno: turnoAceito(), teto: cur.creditosMax, fixas };
+  const r = L.sugerirNoPrazo(ix, st, E.atual, horarios, op);
   if (!r.plano) return toast('As que você marcou já batem ou passam do limite. Desmarque uma e tente de novo.');
   if (!r.plano.size) return toast('Não achei matéria liberada para esse semestre.');
   const partes = [];
   if (objetivo === 'regular') partes.push(`Usei as atrasadas e as do ${r.vez}º período.`);
+  if (r.adiantou) partes.push('Adiantei algumas de outros períodos, porque sem elas a formatura atrasaria.');
   const fora = r.fora.filter(i => ix.get(i).periodo <= r.vez); // as adiantadas nao fazem falta agora
   if (fora.length) partes.push(`Ficou de fora, por ${h ? 'choque ou ' : ''}limite de créditos: ${listar(fora)}.`);
   if (r.outroTurno.length) partes.push(`Só tem turma no outro turno: ${listar(r.outroTurno)}.`);
@@ -230,13 +233,56 @@ function blocoMontar(prox, temPlano) {
       Só turmas da ${TURNO[E.turno].toLowerCase()}</label>
     ${vale && recado.texto ? `<p class="recado" role="status">${esc(recado.texto)}</p>` : ''}</div>`;
 }
+// Data em que da para terminar as materias. E a mesma conta no topo, no plano e na aba Horas
+function previsao(st) {
+  const op = { turno: turnoAceito(), teto: cur.creditosMax }, chave = JSON.stringify([st, E.atual, op.turno]);
+  if (memoria.chave !== chave) {
+    const acabou = cur.disciplinas.every(d => st[d.id] === L.FEITA);
+    memoria = { chave, min: acabou ? 0 : L.formaturaMaisCedo(ix, st, E.atual, horarios, op), planos: {}, fins: {} };
+  }
+  return memoria;
+}
+const daqui = n => { let s = E.atual; for (let i = 0; i < n; i++) s = L.proximoSemestre(s); return s; };
+// Em quantos semestres termina com o que esta no plano. Nunca antes do mais cedo: a busca nao e exata
+function fimDoPlano(st, ids) {
+  const op = { turno: turnoAceito(), teto: cur.creditosMax }, { min, planos, fins } = previsao(st);
+  if (!min) return null;
+  const [primeiro] = planos[min] ||= L.planoAte(ix, st, E.atual, min, horarios, op);
+  if (primeiro.ids.every(i => ids.includes(i))) return min;
+  const n = fins[ids.join()] ??= L.fimComPlano(ix, st, E.atual, ids, horarios, op);
+  return n && Math.max(min, n);
+}
+// Por que a materia esta no plano
+function motivo(d, vez, urgentes) {
+  const n = L.descendentes(ix, d.id).size;
+  return [d.periodo < vez ? `atrasada, do ${d.periodo}º período` : d.periodo === vez ? 'do seu período'
+    : `adiantada, do ${d.periodo}º período`, n && `destrava ${n}`,
+  urgentes.has(d.id) && 'não pode esperar'].filter(Boolean).join(', ');
+}
+function blocoFim(st, ids) {
+  const { min } = previsao(st), n = ids.length ? fimDoPlano(st, ids) : null;
+  if (!n) return '';
+  return `<p>Com este plano, dá para terminar as matérias no <b>${fmt(daqui(n))}</b>.${n > min
+    ? `<span class="nao-cabe">São ${plural(n - min, 'semestre', 'semestres')} a mais que o caminho mais curto.
+      Inclua as marcadas com "atrasa a formatura" ou use "Montar para mim".</span>` : ' É o mais cedo que achei.'}</p>`;
+}
+// Atrasadas: quando da para pegar cada uma e o que ela segura. Serve tambem para quem reprovou e nao esta cursando
+function blocoAtrasadas(st, vez) {
+  const l = cur.disciplinas.filter(d => d.periodo < vez && !st[d.id] && d.tipo === 'OBR');
+  if (!l.length) return '';
+  const itens = l.map(d => {
+    const { semestre } = L.caminhoAte(ix, st, E.atual, d.id, horarios).at(-1), n = L.descendentes(ix, d.id).size;
+    const espera = semestre !== daqui(1) && L.situacao(ix, st, d.id) === 'liberada' && d.abre;
+    return `<li><span class="oque"><b>${esc(d.nome)}</b><small>Próxima chance: ${fmt(semestre)}${
+      espera ? `, porque costuma abrir só no ${d.abre}º semestre do ano` : ''}.${
+      n ? ` Segura ${plural(n, 'matéria', 'matérias')} pela frente.` : ''}</small></span></li>`;
+  }).join('');
+  return l.length < 6 ? `<div class="bloco"><h2>Matérias atrasadas</h2><ul class="lista">${itens}</ul></div>`
+    : `<details class="bloco"><summary>Matérias atrasadas (${l.length})</summary><ul class="lista">${itens}</ul></details>`;
+}
 let memoria = {}; // o calculo ate a formatura so roda de novo quando algo que ele usa muda
 function blocoFormatura(st) {
-  const chave = JSON.stringify([st, E.atual, turnoAceito()]);
-  const op = { turno: turnoAceito(), teto: cur.creditosMax };
-  if (cur.disciplinas.every(d => st[d.id] === L.FEITA)) { memoria = {}; return ''; }
-  if (memoria.chave !== chave) memoria = { chave, min: L.formaturaMaisCedo(ix, st, E.atual, horarios, op), planos: {} };
-  const { min, planos } = memoria;
+  const op = { turno: turnoAceito(), teto: cur.creditosMax }, { min, planos } = previsao(st);
   if (!min) return '';
   const n = Math.min(min + 6, Math.max(min, meta || min));
   const plano = planos[n] ||= L.planoAte(ix, st, E.atual, n, horarios, op);
@@ -268,18 +314,16 @@ function blocoComparar(nao) {
     comparado = { chave, r: L.compararCenarios(ix, E.st, E.atual, nao, horarios, op) };
   }
   const { passa, repete, presas, atraso, atrasoDoisTurnos } = comparado.r;
-  const fim = n => {
-    if (n == null) return 'Não achei um caminho';
-    let s = E.atual;
-    for (let i = 0; i < n; i++) s = L.proximoSemestre(s);
-    return fmt(s);
-  };
+  const fim = n => n == null ? 'Não achei um caminho' : fmt(daqui(n));
+  const carga = c => c.fim ? Math.ceil(c.creditos / c.fim) : 0, mais = carga(repete) - carga(passa);
   const lado = (titulo, c) => `<section class="meta"><h3>${titulo}</h3>
     <p>Matérias até o <b>${fim(c.fim)}</b></p>
+    ${c.fim ? `<p class="suave">Média de ${carga(c)} créditos por semestre</p>` : ''}
     <p class="suave">${plural(c.abrem, 'matéria', 'matérias')} para escolher no próximo semestre</p></section>`;
   const efeito = atraso == null ? 'Não deu para estimar o atraso.'
     : atraso ? `Repetir atrasa a formatura em ${plural(atraso, 'semestre', 'semestres')}.`
-      : 'Repetir não atrasa a formatura, se você encaixar as que faltam nos próximos semestres.';
+      : `Dá para repetir sem atrasar a formatura${mais > 0
+        ? `, mas com ${plural(mais, 'crédito', 'créditos')} a mais por semestre` : ''}.`;
   const menor = plural(atrasoDoisTurnos, 'semestre', 'semestres');
   const saida = atrasoDoisTurnos == null ? ''
     : atrasoDoisTurnos ? ` Com turmas nos dois turnos, o atraso cai para ${menor}.`
@@ -343,8 +387,11 @@ function pintarPlano() {
   // Limpa escolhas que deixaram de valer (ex.: desmarcou um pre-requisito)
   for (const i of Object.keys(E.escolhas)) if (!livres.some(d => d.id === +i)) delete E.escolhas[i];
   const peso = d => L.descendentes(ix, d.id).size;
-  const g = { sim: [], outro: [], fora: [] };
-  livres.forEach(d => g[L.oferta(d, prox, h)].push(d));
+  const g = { sim: [], outro: [], fora: [], cedo: [] }, vez = L.periodoDaVez(ix, dep, prox);
+  livres.forEach(d => {
+    const o = L.oferta(d, prox, h);
+    g[o === 'sim' && L.cedoDemais(d, vez) && !(d.id in E.escolhas) ? 'cedo' : o].push(d);
+  });
   Object.values(g).forEach(l => l.sort((a, b) => peso(b) - peso(a) || a.periodo - b.periodo || a.id - b.id));
   const travadas = abertas.filter(d => !livres.includes(d));
   const noPlano = h ? Object.keys(E.escolhas).map(i => [+i, turmaDe(+i, h, E.escolhas[i])]).filter(x => x[1]) : [];
@@ -376,17 +423,25 @@ function pintarPlano() {
     }
   }
   avisos = av;
+  const presas = travadas.filter(d => d.periodo === vez || (d.periodo < vez && d.tipo === 'OBR'));
+  const antes = esc_.filter(i => ix.get(i).periodo > vez);
+  const trocas = presas.length && antes.length ? `<p class="suave dica">Travadas agora: ${
+    esc(listar(presas.map(d => d.id)))}. No lugar entram as adiantadas: ${esc(listar(antes))}.</p>` : '';
   $('#plano').innerHTML = `<div class="duas"><div>
     ${cursando.length ? `<div class="bloco"><h2>Como termina o ${fmt(E.atual)}</h2><p class="suave">Desmarque as que você acha que não vai passar e veja o que trava no próximo.</p>
       <ul class="lista">${cursando.map(d => {
         const presas = nao.has(d.id) ? [...L.descendentes(ix, d.id)].filter(i => !dep[i]).length : 0;
         return `<li><label><input type="checkbox" data-passei="${d.id}" ${nao.has(d.id) ? '' : 'checked'}><span><b>${esc(d.nome)}</b><small>${nao.has(d.id) ? `Vai repetir${presas ? `, segura ${plural(presas, 'matéria', 'matérias')} pela frente` : ''}` : 'Vou passar'}</small></span></label></li>`;
       }).join('')}</ul>${blocoComparar(nao)}</div>` : ''}
+    ${blocoAtrasadas(dep, vez)}
     ${livres.length ? blocoMontar(prox, Object.keys(E.escolhas).length > 0) : ''}
     <div class="bloco"><h2>Você pode cursar no ${fmt(prox)}</h2>
       <p class="suave">${h ? 'Pelo horário publicado pela UEMG.' : 'O horário desse semestre ainda não está no site. A lista usa o semestre em que cada matéria costuma abrir.'} As que mais destravam vêm primeiro.</p>
       ${g.sim.length ? lista(g.sim) : '<p class="vazio">Nenhuma matéria liberada que costume abrir nesse semestre.</p>'}</div>
     ${g.fora.length ? `<div class="bloco"><h2>Liberadas, mas fora do horário publicado</h2><p class="suave">TCC e estágio às vezes não aparecem no quadro. Confirme com a coordenação.</p>${lista(g.fora)}</div>` : ''}
+    ${g.cedo.length ? `<details class="bloco"><summary>Liberadas, mas cedo para o seu período (${g.cedo.length})</summary>
+      <p class="suave">O pré-requisito deixa, mas estágio, TCC e optativas costumam ficar para o fim do curso.</p>
+      ${lista(g.cedo)}</details>` : ''}
     ${g.outro.length ? `<details class="bloco"><summary>Liberadas, mas costumam abrir só no outro semestre (${g.outro.length})</summary>${lista(g.outro)}</details>` : ''}
     ${travadas.length ? `<details class="bloco"><summary>Ainda travadas (${travadas.length})</summary><ul class="lista">${travadas.map(d => `<li><span style="flex:1"><b>${esc(d.nome)}</b><small>Falta ${esc(L.faltando(ix, dep, d.id).map(nome).join(' e '))}</small></span><span class="cr">${d.periodo}º</span></li>`).join('')}</ul></details>` : ''}
   ${blocoDestino(dep, prox)}
@@ -395,7 +450,8 @@ function pintarPlano() {
   </div>
   <aside class="lado"><h2>Seu plano</h2>
     <p><span class="total">${cred}</span> de até ${cur.creditosMax} créditos</p>
-    ${esc_.length ? `<ul>${esc_.map(i => `<li>${esc(nome(i))}</li>`).join('')}</ul>` : '<p class="suave">Marque na lista as matérias que quer pegar.</p>'}
+    ${esc_.length ? `<ul>${esc_.map(i => `<li>${esc(nome(i))}
+      <small>${motivo(ix.get(i), vez, urgentes)}</small></li>`).join('')}</ul>${blocoFim(dep, esc_)}${trocas}` : '<p class="suave">Marque na lista as matérias que quer pegar.</p>'}
     ${av.map(a => `<p class="alerta">${esc(a)}</p>`).join('')}
     <button class="btn principal" data-acao="virar" ${esc_.length || cursando.length ? '' : 'disabled'}>Virar para o ${fmt(prox)}</button>
     <p class="suave">${cursando.length ? 'As marcadas como "vou passar" viram feitas e o plano vira o que você está cursando.' : 'O plano vira o que você está cursando.'}</p>
@@ -647,7 +703,7 @@ try {
   if (embutido) { conta.existe = false; $('#b-offline').textContent = 'Guardar cópia'; } else O.prepararCelular();
   H.iniciarAtividades({
     esc, toast, num, dataBR, hoje, plural, mudar, novoId, limparAtividade, cur, tab, tipoDe, progresso: () => E,
-    faltamSemestres: () => Object.keys(E.st).length && L.minimoSemestres(ix, E.st, E.atual, cur.creditosMax).semestres,
+    faltamSemestres: () => Object.keys(E.st).length && previsao(L.fechar(E.st, new Set(E.naoPassei))).min,
   });
   pintar();
   iniciarArquivos({ esc, toast, materias: () => cur.disciplinas })

@@ -94,6 +94,18 @@ test('horas: sugere so tipo que ainda tem espaco', () => {
   assert.ok(!l.some(x => x.t.id === 'n1')); assert.equal(l.find(x => x.t.id === 'n3').livre, 10);
   assert.ok(l.every(x => x.g.conta === 'ac'));
 });
+test('plano sugerido nao empurra a formatura de quem repete Calculo II', () => {
+  const st = {}, H26 = { '2026/2': h }, op = { turno: 'noturno', teto: 32 };
+  for (const d of cur.disciplinas) if (d.periodo <= 3 && ![9, 17, 22].includes(d.id)) st[d.id] = 'feita';
+  for (const i of [24, 25, 26, 28, 29, 30, 31]) st[i] = 'feita';
+  const min = L.formaturaMaisCedo(ix, st, '2026/2', H26, op);
+  const antes = L.sugerir(ix, st, '2027/1', null, { ...op, objetivo: 'regular' });
+  assert.ok(L.fimComPlano(ix, st, '2026/2', [...antes.plano.keys()], H26, op) > min);
+  for (const objetivo of ['regular', 'maximo', 'leve']) {
+    const r = L.sugerirNoPrazo(ix, st, '2026/2', H26, { ...op, objetivo });
+    assert.equal(L.fimComPlano(ix, st, '2026/2', [...r.plano.keys()], H26, op), min, objetivo);
+  }
+});
 test('atividade: dado antigo continua igual e campo estranho sai', () => {
   const tipoDe = new Map(tab.tipos.map(t => [t.id, t])), limpa = a => T.limparAtividade(a, tipoDe, () => 'novo');
   const antiga = { id: 'abc', tipo: 'e8', nome: 'EJ', horas: 20, data: '2025-01-01', link: 'https://a.com/' };

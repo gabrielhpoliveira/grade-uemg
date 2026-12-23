@@ -189,7 +189,7 @@ export function periodoDaVez(ix, st, semestre) {
   return Math.min(p, ultimo);
 }
 // O pre-requisito deixa, mas sugerir para quem esta no comeco nao ajuda. Estagio: do 7o periodo em diante, pelo PPC
-function cedoDemais(d, vez) {
+export function cedoDemais(d, vez) {
   if (ehEstagio(d)) return vez < 7;
   return (d.tipo !== 'OBR' || ehTcc(d)) && d.periodo > vez + 2;
 }
@@ -377,6 +377,9 @@ function simular(ix, st, semestres, horarios, turno, teto, peso) {
       if (situacao(ix, atual, d.id) !== 'liberada' || (d.abre && d.abre !== +semestre.slice(-1))) continue;
       const folga = prazo.get(d.id) - i - 1;
       if (folga > 0 && cedoDemais(d, vez)) continue;
+      // O PPC deixa fazer o Estagio III antes do II, mas a sugestao segue a ordem
+      const anterior = x => ehEstagio(x) && x.id < d.id && !atual[x.id];
+      if (folga > 0 && ehEstagio(d) && [...ix.values()].some(anterior)) continue;
       if (certo && oferta(d, semestre, horario) === 'fora') continue;
       const turmas = turmasNoTurno(d, horario, turno) || (certo ? null : []);
       if (!turmas) continue;
@@ -409,6 +412,32 @@ export function formaturaMaisCedo(ix, st, atual, horarios, opcoes = {}) {
   for (let n = min; n <= min + 8; n++) if (planoAte(ix, st, atual, n, horarios, opcoes)) return n;
   return null;
 }
+// Em quantos semestres (1 = o proximo) termina quem cursar estas materias no proximo. null se nao achou
+export function fimComPlano(ix, st, atual, ids, horarios, opcoes = {}) {
+  const depois = { ...st, ...Object.fromEntries(ids.map(i => [i, FEITA])) };
+  if ([...ix.keys()].every(i => depois[i] === FEITA)) return 1;
+  const n = formaturaMaisCedo(ix, depois, proximoSemestre(atual), horarios, opcoes);
+  return n == null ? null : n + 1;
+}
+// O sugerir olha so para o proximo semestre, e o plano dele pode empurrar a formatura. Se empurrar, parte do
+// caminho mais curto e completa com o objetivo pedido. 'leve' e so o primeiro passo desse caminho.
+// adiantou: true quando precisou trocar
+export function sugerirNoPrazo(ix, st, atual, horarios, opcoes) {
+  const leve = opcoes.objetivo === 'leve', prox = proximoSemestre(atual);
+  const r = sugerir(ix, st, prox, horarios[prox], leve ? { ...opcoes, objetivo: 'regular' } : opcoes);
+  if (!r.plano?.size || opcoes.objetivo === 'completar') return r;
+  const min = formaturaMaisCedo(ix, st, atual, horarios, opcoes);
+  if (leve && min) return { ...r, plano: planoAte(ix, st, atual, min, horarios, opcoes)[0].plano, fora: [] };
+  const noPrazo = plano => {
+    const n = fimComPlano(ix, st, atual, [...plano.keys()], horarios, opcoes);
+    return n != null && n <= min;
+  };
+  if (min == null || noPrazo(r.plano)) return r;
+  const [primeiro] = planoAte(ix, st, atual, min, horarios, opcoes);
+  const cheio = sugerir(ix, st, prox, horarios[prox], { ...opcoes, fixas: primeiro.plano });
+  if (cheio.plano && noPrazo(cheio.plano)) return { ...cheio, adiantou: true };
+  return { ...r, plano: primeiro.plano, fora: r.fora.filter(i => !primeiro.plano.has(i)), adiantou: true };
+}
 // O que muda se o aluno repetir as reprovadas, em vez de passar em tudo que esta cursando.
 // fim: semestres ate acabar as materias (null se nao achou). presas: liberadas so para quem passa.
 // atrasoDoisTurnos: o atraso que sobra se quem repete aceitar turmas de manha e de noite, ou null se nao ajuda
@@ -416,9 +445,10 @@ export function compararCenarios(ix, st, atual, reprovadas, horarios, opcoes = {
   const prox = proximoSemestre(atual);
   const cenario = quais => {
     const dep = fechar(st, quais), livres = [...ix.values()].filter(d => situacao(ix, dep, d.id) === 'liberada');
-    const acabou = [...ix.keys()].every(id => dep[id] === FEITA);
+    const abertas = [...ix.values()].filter(d => dep[d.id] !== FEITA);
     return {
-      fim: acabou ? 0 : formaturaMaisCedo(ix, dep, atual, horarios, opcoes),
+      fim: abertas.length ? formaturaMaisCedo(ix, dep, atual, horarios, opcoes) : 0,
+      creditos: abertas.reduce((a, d) => a + d.creditos, 0),
       livres: livres.map(d => d.id),
       abrem: livres.filter(d => oferta(d, prox, horarios[prox]) === 'sim').length,
     };
