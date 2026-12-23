@@ -1,6 +1,8 @@
 // node --test ferramentas/testes.mjs
+import { spawnSync } from 'node:child_process';
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as L from '../site/logica.js';
+import * as O from '../site/offline.js';
 const le = f => JSON.parse(fs.readFileSync(new URL('../site/dados/' + f, import.meta.url)));
 const cur = le('curriculo.json'), h = le('horario-2026-2.json'), ix = L.indexar(cur);
 const ate = p => Object.fromEntries(cur.disciplinas.filter(d => d.periodo <= p).map(d => [d.id, 'feita']));
@@ -50,4 +52,99 @@ test('link: so endereco da web', () => {
 test('manha e noite tem as mesmas materias no horario (fora estagio e optativa)', () => {
   const de = t => [...new Set(h.turmas.filter(x => x.turno === t && x.disciplina !== 'OP' && x.disciplina !== 59).map(x => x.disciplina))].sort((a, b) => a - b);
   assert.deepEqual(de('matutino'), de('noturno'));
+});
+const SITE = new URL('../site/', import.meta.url), texto = f => fs.readFileSync(new URL(f, SITE), 'utf8');
+test('arquivo sem internet leva tudo dentro e nao se conecta a nada', () => {
+  const s = O.montarArquivo({
+    html: texto('index.html'), css: texto('estilo.css'), icone: texto('icone.svg'),
+    modulos: Object.fromEntries(O.MODULOS.map(m => [m, texto(m)])), dados: { arquivos: { a: '</script>' } },
+  });
+  assert.ok(!/(src|href)="(?!data:|https:)[^"#]/.test(s), 'sobrou arquivo de fora');
+  assert.match(s, /default-src 'none'/); assert.doesNotMatch(s, /connect-src/);
+  const bloco = id => JSON.parse(s.match(new RegExp(`<script type="[^"]*${id}[^>]*>(.*?)</script>`))[1]);
+  assert.equal(bloco('json').arquivos.a, '</script>');
+  const { imports } = bloco('importmap');
+  for (const u of Object.values(imports)) {
+    for (const [, m] of decodeURIComponent(u).matchAll(/^import .* from '(.*)'/gm)) assert.ok(imports[m], m);
+  }
+});
+test('sintaxe dos modulos: node --check sozinho deixa passar erro em arquivo com import', () => {
+  for (const m of [...O.MODULOS, 'servico.js']) {
+    const opcoes = { input: texto(m), encoding: 'utf8' };
+    const r = spawnSync(process.execPath, ['--check', '--input-type=module', '-'], opcoes);
+    assert.equal(r.status, 0, `${m}: ${r.stderr}`);
+  }
+});
+test('copia do progresso vai e volta', () => {
+  const p = { st: { 1: 'feita' }, atual: '2026/2' };
+  assert.deepEqual(O.lerCopia(O.criarCopia(p, 'x', '2026-12-22')), p);
+  for (const s of ['', 'oi', '[]', 'null', '{"tipo":"outra","progresso":{}}', '{"tipo":"copia-grade-uemg"}'])
+    assert.equal(O.lerCopia(s), null, s);
+});
+test('celular sem internet: a lista tem todos os arquivos do site', () => {
+  const lista = texto('servico.js').match(/ARQUIVOS = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1));
+  const todos = fs.readdirSync(SITE, { recursive: true, withFileTypes: true }).filter(f => f.isFile())
+    .map(f => f.name).filter(f => !/^(index\.html|servico\.js|horario-.*)$/.test(f));
+  assert.deepEqual(lista.filter(f => f !== './').map(f => f.split('/').pop()).sort(), todos.sort());
+  const importados = O.MODULOS.flatMap(m => [...texto(m).matchAll(/^import .* from '\.\/(.*)'/gm)].map(x => x[1]));
+  assert.ok(importados.every(m => O.MODULOS.includes(m)));
+});
+
+// ---------- montar o semestre ----------
+const H = { '2026/2': h }, creditos = ids => ids.reduce((a, i) => a + ix.get(i).creditos, 0);
+const semChoque = plano => assert.deepEqual(L.conflitos([...plano].filter(([, t]) => t)), []);
+test('periodo da vez: o seguinte ao ultimo com metade feita, no semestre certo do ano', () => {
+  assert.equal(L.periodoDaVez(ix, {}, '2027/1'), 1); assert.equal(L.periodoDaVez(ix, {}, '2026/2'), 2);
+  assert.equal(L.periodoDaVez(ix, ate(3), '2026/2'), 4); assert.equal(L.periodoDaVez(ix, ate(10), '2026/2'), 10);
+});
+test('ficar em dia: quem nao deve nada recebe o periodo inteiro, sem choque', () => {
+  const r = L.sugerir(ix, ate(3), '2026/2', h, { objetivo: 'regular', turno: 'noturno' });
+  assert.deepEqual([...r.plano.keys()].sort((a, b) => a - b), [24, 25, 26, 27, 28, 29, 30, 31]);
+  semChoque(r.plano); assert.deepEqual(r.fora, []);
+});
+test('ficar em dia: a atrasada vem antes da do periodo quando batem', () => {
+  const st = ate(3); for (const i of [9, 17, 22]) delete st[i];
+  const r = L.sugerir(ix, st, '2026/2', h, { objetivo: 'regular', turno: 'noturno' });
+  assert.ok(r.plano.has(9)); assert.deepEqual(r.fora, [24, 31]); semChoque(r.plano);
+});
+test('maximo: pega mais que o periodo, dentro do limite', () => {
+  const r = L.sugerir(ix, ate(3), '2026/2', h, { objetivo: 'maximo', turno: 'noturno' });
+  assert.equal(creditos([...r.plano.keys()]), 32); semChoque(r.plano);
+});
+test('completar: mantem o que foi marcado e avisa quando ja bate', () => {
+  const t = i => h.turmas.find(x => x.disciplina === i && x.turno === 'noturno');
+  const op = f => ({ objetivo: 'completar', turno: 'noturno', fixas: new Map(f.map(i => [i, t(i)])) });
+  const r = L.sugerir(ix, ate(1), '2026/2', h, op([8]));
+  assert.equal(r.plano.get(8), t(8)); assert.ok(r.plano.size > 3); semChoque(r.plano);
+  assert.equal(L.sugerir(ix, ate(1), '2026/2', h, op([8, 30])).plano, null);
+  assert.deepEqual(L.bateCom(ix.get(30), h, 'noturno', [[8, t(8)]]), [8]);
+  assert.deepEqual(L.bateCom(ix.get(15), h, 'noturno', [[9, t(9)]]), []);
+});
+test('estagio so e sugerido do 7o periodo em diante, e um por semestre', () => {
+  const tem = r => [...r.plano.keys()].filter(i => L.ehEstagio(ix.get(i)));
+  const de = (st, s, hr) => tem(L.sugerir(ix, st, s, hr, { objetivo: 'maximo' }));
+  assert.deepEqual(de({}, '2027/1', null), []);
+  assert.equal(de(ate(8), '2027/1', null).length, 1);
+  assert.deepEqual([52, 59, 65].filter(i => !L.ehEstagio(ix.get(i))), []);
+});
+test('ate a formatura: quem esta em dia termina no 10o periodo', () => {
+  const op = { turno: 'noturno' };
+  for (const p of [1, 3, 5, 7]) assert.equal(L.formaturaMaisCedo(ix, ate(p), '2026/1', H, op), 10 - p);
+  assert.equal(L.planoAte(ix, ate(1), '2026/1', 7, H), null);
+});
+test('ate a formatura: o caminho respeita as regras para varios alunos', () => {
+  let s = 7; const sorte = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let k = 0; k < 120; k++) {
+    const st = {}, p = 1 + Math.floor(sorte() * 9);
+    for (const d of cur.disciplinas) if (d.periodo <= p && sorte() < 0.8 && d.pre.every(i => st[i])) st[d.id] = 'feita';
+    const op = { turno: ['noturno', 'matutino', null][k % 3] }, atual = k % 2 ? '2026/1' : '2026/2';
+    const n = L.formaturaMaisCedo(ix, st, atual, H, op);
+    assert.ok(n >= L.minimoSemestres(ix, st, atual).semestres);
+    for (const { ids, plano } of L.planoAte(ix, st, atual, n + k % 4, H, op)) {
+      assert.ok(ids.every(i => !st[i] && !L.faltando(ix, st, i).length) && creditos(ids) <= 32); semChoque(plano);
+      assert.ok(ids.filter(i => L.ehEstagio(ix.get(i))).length <= 1);
+      ids.forEach(i => { st[i] = 'feita'; });
+    }
+    assert.equal(Object.keys(st).length, cur.disciplinas.length);
+  }
 });

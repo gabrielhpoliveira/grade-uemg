@@ -1,7 +1,15 @@
+# Fontes e dados locais
 fontes/
-.claude/
-CLAUDE.md
-AGENTS.md
+.local/
 __pycache__/
 *.pyc
-.local/
+
+# Configuração pessoal de cada um: na raiz, só entra o que está liberado aqui
+/.*
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/.github/
+/*.md
+!/README.md
+!/CONTRIBUTING.md

@@ -1,9 +1,12 @@
 import * as L from './logica.js';
 import { conta, guardar, iniciar } from './conta.js';
+import * as O from './offline.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHAVE = 'grade-uemg-engcomp';
+// So existe no arquivo baixado para usar sem internet: { site, data, arquivos }
+const embutido = JSON.parse($('#embutido')?.textContent || 'null');
 const DIAS = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const fmt = s => { const [a, n] = s.split('/'); return `${n}º semestre de ${a}`; };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -182,6 +185,77 @@ function pintarDetalhe() {
     ${d.tipo === 'OP' ? `<details><summary>Optativas previstas no PPC</summary><p>${cur.optativas.map(esc).join(', ')}.</p></details>` : ''}`;
 }
 
+// ---------- montar o semestre ----------
+const OBJETIVOS = {
+  regular: ['Ficar em dia', 'Primeiro as atrasadas, depois as do seu período.'],
+  maximo: ['Pegar o máximo', 'O maior número de créditos que couber, sem deixar as atrasadas para trás.'],
+  completar: ['Completar meu plano', 'Mantém o que você marcou e enche com o que couber.'],
+};
+let soTurno = true, recado = null, meta = 0; // meta: em quantos semestres quer se formar; 0 = o mais cedo
+const turnoAceito = () => soTurno ? E.turno : null;
+const listar = ids => ids.map(curto).join(', ');
+function sugerirPlano(objetivo) {
+  const prox = L.proximoSemestre(E.atual), h = horarios[prox], fixas = new Map();
+  if (objetivo === 'completar') {
+    for (const [i, t] of Object.entries(E.escolhas)) fixas.set(+i, turmaDe(+i, h, t) || null);
+  }
+  const st = L.fechar(E.st, new Set(E.naoPassei));
+  const r = L.sugerir(ix, st, prox, h, { objetivo, turno: turnoAceito(), teto: cur.creditosMax, fixas });
+  if (!r.plano) return toast('As que você marcou já batem ou passam do limite. Desmarque uma e tente de novo.');
+  if (!r.plano.size) return toast('Não achei matéria liberada para esse semestre.');
+  const partes = [];
+  if (objetivo === 'regular') partes.push(`Usei as atrasadas e as do ${r.vez}º período.`);
+  const fora = r.fora.filter(i => ix.get(i).periodo <= r.vez); // as adiantadas nao fazem falta agora
+  if (fora.length) partes.push(`Ficou de fora, por ${h ? 'choque ou ' : ''}limite de créditos: ${listar(fora)}.`);
+  if (r.outroTurno.length) partes.push(`Só tem turma no outro turno: ${listar(r.outroTurno)}.`);
+  const semHora = h ? [...r.plano].filter(([, t]) => !t).map(([i]) => i) : [];
+  if (semHora.length) partes.push(`Sem horário no quadro, confira o choque: ${listar(semHora)}.`);
+  if (!h) partes.push('O horário ainda não saiu, então não deu para conferir choque.');
+  mudar(() => {
+    E.escolhas = Object.fromEntries([...r.plano].map(([i, t]) => [i, t?.id || '']));
+    recado = { texto: partes.join(' '), de: JSON.stringify(E.escolhas) };
+  }, `Plano montado com ${plural(r.plano.size, 'matéria', 'matérias')}.`);
+}
+function blocoMontar(prox, temPlano) {
+  const vale = recado?.de === JSON.stringify(E.escolhas);
+  return `<div class="bloco montar"><h2>Montar o ${fmt(prox)} para mim</h2>
+    <p class="suave">Escolha um objetivo. Dá para mudar tudo depois na lista.</p>
+    <ul class="lista">${Object.entries(OBJETIVOS).filter(([k]) => k !== 'completar' || temPlano).map(([k, [t, d]]) =>
+    `<li><span class="oque"><b>${t}</b><small>${d}</small></span>
+      <button class="btn" data-acao="montar" data-objetivo="${k}" aria-label="Montar: ${t}">Montar</button>
+    </li>`).join('')}</ul>
+    <label class="opcao"><input type="checkbox" data-soturno ${soTurno ? 'checked' : ''}>
+      Só turmas da ${TURNO[E.turno].toLowerCase()}</label>
+    ${vale && recado.texto ? `<p class="recado" role="status">${esc(recado.texto)}</p>` : ''}</div>`;
+}
+let memoria = {}; // o calculo ate a formatura so roda de novo quando algo que ele usa muda
+function blocoFormatura(st) {
+  const chave = JSON.stringify([st, E.atual, turnoAceito()]);
+  const op = { turno: turnoAceito(), teto: cur.creditosMax };
+  if (cur.disciplinas.every(d => st[d.id] === L.FEITA)) return '';
+  if (memoria.chave !== chave) memoria = { chave, min: L.formaturaMaisCedo(ix, st, E.atual, horarios, op), planos: {} };
+  const { min, planos } = memoria;
+  if (!min) return '';
+  const n = Math.min(min + 6, Math.max(min, meta || min));
+  const plano = planos[n] ||= L.planoAte(ix, st, E.atual, n, horarios, op);
+  const fins = [];
+  for (let s = E.atual, i = 1; i <= min + 6; i++) { s = L.proximoSemestre(s); if (i >= min) fins.push([i, s]); }
+  const cr = ids => ids.reduce((a, i) => a + ix.get(i).creditos, 0);
+  return `<div class="bloco"><h2>Até a formatura</h2>
+    <p class="suave">Um caminho possível, com a menor carga por semestre que achei para o prazo.</p>
+    <label class="campo prazo">Quero terminar as matérias no<select data-meta>${fins.map(([i, s]) =>
+    `<option value="${i}" ${i === n ? 'selected' : ''}>${fmt(s)}${i === min ? ', o mais cedo que achei' : ''}</option>`)
+    .join('')}</select></label>
+    ${plano ? `<ol class="lista">${plano.map((s, i) => `<li><span class="oque"><b>${fmt(s.semestre)}</b>
+      <small>${s.ids.length ? esc(s.ids.map(nome).join(', ')) : 'Nenhuma matéria'}</small>
+      ${i ? '' : '<button class="link" data-acao="usarcaminho">Usar no meu plano</button>'}</span>
+      <span class="cr">${cr(s.ids)} cr</span></li>`).join('')}</ol>`
+    : '<p class="vazio">Não achei um caminho para esse prazo. Escolha outro semestre.</p>'}
+    <p class="suave dica">É uma estimativa: semestre sem horário publicado usa o último parecido, se houver.
+      As turmas mudam.
+      Horas complementares e extensão são contadas à parte.</p></div>`;
+}
+
 function pintarPlano() {
   const prox = L.proximoSemestre(E.atual), h = horarios[prox];
   const cursando = cur.disciplinas.filter(d => E.st[d.id] === L.CURSANDO);
@@ -196,10 +270,14 @@ function pintarPlano() {
   livres.forEach(d => g[L.oferta(d, prox, h)].push(d));
   Object.values(g).forEach(l => l.sort((a, b) => peso(b) - peso(a) || a.periodo - b.periodo || a.id - b.id));
   const travadas = abertas.filter(d => !livres.includes(d));
+  const noPlano = h ? Object.keys(E.escolhas).map(i => [+i, turmaDe(+i, h, E.escolhas[i])]).filter(x => x[1]) : [];
   const item = d => {
+    const bate = d.id in E.escolhas ? [] : L.bateCom(d, h, turnoAceito(), noPlano);
     const on = d.id in E.escolhas, n = peso(d), ts = L.turmasDe(d, h), t = on && turmaDe(d.id, h, E.escolhas[d.id]);
     const soOutro = ts.length && d.tipo !== 'OP' && !ts.some(x => x.turno === E.turno);
-    return `<li><label><input type="checkbox" data-escolha="${d.id}" ${on ? 'checked' : ''}><span><b>${esc(d.nome)}</b><small>${d.periodo}º período${n ? `, destrava ${plural(n, 'matéria', 'matérias')} pela frente` : ''}${soOutro ? `. Só tem turma de ${TURNO[ts[0].turno].toLowerCase()}` : ''}</small></span></label>
+    return `<li><label><input type="checkbox" data-escolha="${d.id}" ${on ? 'checked' : ''}><span><b>${esc(d.nome)}</b><small>${d.periodo}º período${n ? `, destrava ${plural(n, 'matéria', 'matérias')} pela frente` : ''}${soOutro ? `. Só tem turma de ${TURNO[ts[0].turno].toLowerCase()}` : ''}${bate.length
+      ? `<span class="nao-cabe">Bate com ${esc(bate.map(curto).join(' e '))}</span>` : ''}
+      </small></span></label>
       ${on && ts.length > 1 ? `<select data-turma="${d.id}" aria-label="Turma de ${esc(d.nome)}">${ts.map(x => `<option value="${x.id}" ${x === t ? 'selected' : ''}>${esc(rotulo(x))}</option>`).join('')}</select>` : ''}
       <span class="cr">${d.creditos} cr</span></li>`;
   };
@@ -208,7 +286,7 @@ function pintarPlano() {
   const av = [];
   if (cred > cur.creditosMax) av.push(`Passou do limite de ${cur.creditosMax} créditos por semestre.`);
   if (cred && cred < cur.creditosMin) av.push(`O mínimo por semestre é ${cur.creditosMin} créditos.`);
-  if (esc_.filter(i => [52, 59, 65].includes(i)).length > 1) av.push('Os estágios precisam ser feitos em semestres diferentes.');
+  if (esc_.filter(i => L.ehEstagio(ix.get(i))).length > 1) av.push('Os estágios precisam ser feitos em semestres diferentes.');
   if (h) {
     const temas = esc_.filter(i => ix.get(i).tipo === 'OP').map(i => turmaDe(i, h, E.escolhas[i])?.titulo).filter(Boolean);
     if (new Set(temas).size < temas.length) av.push('Você escolheu a mesma optativa duas vezes. Troque a turma de uma delas.');
@@ -224,12 +302,14 @@ function pintarPlano() {
         const presas = nao.has(d.id) ? [...L.descendentes(ix, d.id)].filter(i => !dep[i]).length : 0;
         return `<li><label><input type="checkbox" data-passei="${d.id}" ${nao.has(d.id) ? '' : 'checked'}><span><b>${esc(d.nome)}</b><small>${nao.has(d.id) ? `Vai repetir${presas ? `, segura ${plural(presas, 'matéria', 'matérias')} pela frente` : ''}` : 'Vou passar'}</small></span></label></li>`;
       }).join('')}</ul></div>` : ''}
+    ${livres.length ? blocoMontar(prox, Object.keys(E.escolhas).length > 0) : ''}
     <div class="bloco"><h2>Você pode cursar no ${fmt(prox)}</h2>
       <p class="suave">${h ? 'Pelo horário publicado pela UEMG.' : 'O horário desse semestre ainda não está no site. A lista usa o semestre em que cada matéria costuma abrir.'} As que mais destravam vêm primeiro.</p>
       ${g.sim.length ? lista(g.sim) : '<p class="vazio">Nenhuma matéria liberada que costume abrir nesse semestre.</p>'}</div>
     ${g.fora.length ? `<div class="bloco"><h2>Liberadas, mas fora do horário publicado</h2><p class="suave">TCC e estágio às vezes não aparecem no quadro. Confirme com a coordenação.</p>${lista(g.fora)}</div>` : ''}
     ${g.outro.length ? `<details class="bloco"><summary>Liberadas, mas costumam abrir só no outro semestre (${g.outro.length})</summary>${lista(g.outro)}</details>` : ''}
     ${travadas.length ? `<details class="bloco"><summary>Ainda travadas (${travadas.length})</summary><ul class="lista">${travadas.map(d => `<li><span style="flex:1"><b>${esc(d.nome)}</b><small>Falta ${esc(L.faltando(ix, dep, d.id).map(nome).join(' e '))}</small></span><span class="cr">${d.periodo}º</span></li>`).join('')}</ul></details>` : ''}
+  ${blocoFormatura(dep)}
   ${esc_.length ? `<div class="mini"><span><b>${cred}</b> créditos no plano${av.length ? `, ${plural(av.length, 'aviso', 'avisos')}` : ''}</span><button class="btn principal" data-acao="verplano">Ver plano</button></div>` : ''}
   </div>
   <aside class="lado"><h2>Seu plano</h2>
@@ -291,6 +371,7 @@ function pintarHorario() {
 // ---------- atividades complementares e de extensao ----------
 const num = n => n.toLocaleString('pt-BR');
 const dataBR = d => d.split('-').reverse().join('/');
+const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso do aluno
 let rasc = {}; // o que esta no formulario, para nao perder quando a tela redesenha
 const NOME_CONTA = { ac: 'Complementares', ext: 'Extensão' };
 function dicaTipo() {
@@ -355,7 +436,7 @@ function pintar() {
   const card = a?.closest?.('.card')?.dataset.id;
   const sel = card && k.acao ? `.card[data-id="${card}"] [data-acao="${k.acao}"]`
     : k.escolha ? `[data-escolha="${k.escolha}"]` : k.passei ? `[data-passei="${k.passei}"]` : k.f ? `[data-f="${k.f}"]`
-    : k.turma ? `[data-turma="${k.turma}"]` : k.minha ? `[data-minha="${k.minha}"]` : k.p ? `[data-p="${k.p}"]` : k.acao === 'turno' ? `[data-acao="turno"][data-turno="${k.turno}"]` : k.acao === 'situacao' ? `[data-acao="situacao"][data-v="${k.v}"]` : null;
+    : k.turma ? `[data-turma="${k.turma}"]` : k.minha ? `[data-minha="${k.minha}"]` : k.p ? `[data-p="${k.p}"]` : k.objetivo ? `[data-objetivo="${k.objetivo}"]` : k.acao === 'turno' ? `[data-acao="turno"][data-turno="${k.turno}"]` : k.acao === 'situacao' ? `[data-acao="situacao"][data-v="${k.v}"]` : null;
   const abertos = [...document.querySelectorAll('#plano details')].map(d => d.open && d.querySelector('summary').textContent.split('(')[0]);
   pintarResumo();
   document.querySelectorAll('[role=tab]').forEach(t => { const on = t.dataset.aba === aba; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.dataset.aba).hidden = !on; });
@@ -386,6 +467,32 @@ document.addEventListener('click', e => {
     editar: () => { rasc = { ...E.atividades.find(a => a.id === b.dataset.at) }; pintarAtividades(); $('#f-atividade').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('#f-atividade [name=nome]').focus({ preventScroll: true }); },
     cancelar: () => { rasc = {}; pintarAtividades(); },
     remover: () => { const i = b.dataset.at; if (rasc.id === i) rasc = {}; mudar(() => { E.atividades = E.atividades.filter(a => a.id !== i); }, 'Atividade removida.'); },
+    montar: () => sugerirPlano(b.dataset.objetivo),
+    usarcaminho: () => {
+      const st = L.fechar(E.st, new Set(E.naoPassei)), n = +$('[data-meta]').value;
+      const op = { turno: turnoAceito(), teto: cur.creditosMax };
+      const [s] = memoria.planos[n] || L.planoAte(ix, st, E.atual, n, horarios, op);
+      mudar(() => { E.escolhas = Object.fromEntries([...s.plano].map(([i, t]) => [i, (s.certo && t?.id) || ''])); },
+        `Plano do ${fmt(s.semestre)} montado.`);
+    },
+    offline: () => {
+      const d = $('#offline');
+      d.innerHTML = embutido ? O.janelaArquivo(dataBR(embutido.data), esc(embutido.site)) : O.janelaSite();
+      d.showModal();
+      if (!embutido) O.guardarSite();
+    },
+    fecharoffline: () => $('#offline').close(),
+    baixarsite: async () => {
+      b.disabled = true;
+      const dados = { site: location.origin + location.pathname, data: hoje(), arquivos };
+      try { await O.baixarSite(dados); $('#offline').close(); toast('Arquivo baixado. Abra com dois cliques.'); }
+      catch { $('#offline').close(); toast('Não deu para baixar. Confira a internet e tente de novo.'); }
+    },
+    instalar: () => { $('#offline').close(); O.instalar(); },
+    baixarcopia: () => {
+      O.baixar(`grade-uemg-copia-${hoje()}.json`, 'application/json', O.criarCopia(E, cur.curso, hoje()));
+      $('#offline').close(); toast('Cópia baixada. Guarde em um lugar seguro.');
+    },
     verplano: () => $('.lado').scrollIntoView({ behavior: 'smooth', block: 'center' }),
     periodo: () => { const p = +b.dataset.p, on = !!b.dataset.on; mudar(() => { cur.disciplinas.filter(d => d.periodo === p).forEach(d => { if (on) { E.st[d.id] = L.FEITA; delete E.escolhas[d.id]; } else delete E.st[d.id]; }); }, `${p}º período ${on ? 'marcado como feito' : 'desmarcado'}.`); },
     ate: () => { const n = +$('#ate').value; mudar(() => cur.disciplinas.filter(d => d.periodo <= n).forEach(d => { E.st[d.id] = L.FEITA; }), `Tudo até o ${n}º período marcado como feito.`); },
@@ -402,8 +509,21 @@ document.addEventListener('click', e => {
   }[b.dataset.acao];
   f?.();
 });
+async function abrirCopia(campo) {
+  const [f] = campo.files, p = f && f.size < 2e6 ? O.lerCopia(await f.text()) : null;
+  campo.value = '';
+  if (!f) return;
+  $('#offline').close();
+  if (!p) return toast('Esse arquivo não é uma cópia do progresso.');
+  rasc = {}; alvo = null;
+  mudar(() => { E = limpar(p); }, 'Cópia aberta. O progresso dela está na tela.');
+}
+$('#offline').addEventListener('click', e => { if (e.target === e.currentTarget) e.target.close(); });
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset;
+  if (t.id === 'abrir-copia') return void abrirCopia(t);
+  if ('soturno' in k) { soTurno = t.checked; pintar(); return $('[data-soturno]').focus({ preventScroll: true }); }
+  if ('meta' in k) { meta = +t.value; pintar(); return $('[data-meta]').focus({ preventScroll: true }); }
   if (k.escolha) mudar(() => { if (t.checked) E.escolhas[k.escolha] = ''; else delete E.escolhas[k.escolha]; });
   else if (k.turma) mudar(() => { E.escolhas[k.turma] = t.value; });
   else if (k.minha) mudar(() => { E.turmas[k.minha] = t.value; });
@@ -411,7 +531,7 @@ document.addEventListener('change', e => {
   else if (k.f) { fH[k.f] = t.value; if (k.f === 'sem') fH.ver = null; pintarHorario(); $(`[data-f="${k.f}"]`).focus(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && alvo && !$('#janela').open) return $('[data-acao=fechar]').click();
+  if (e.key === 'Escape' && alvo && !$('dialog[open]')) return $('[data-acao=fechar]').click();
   if (e.target.role === 'tab' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
     const ts = [...document.querySelectorAll('[role=tab]')], n = ts[(ts.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : ts.length - 1)) % ts.length];
     irAba(n.dataset.aba); n.focus();
@@ -427,7 +547,7 @@ addEventListener('resize', () => { if (aba === 'grade') focar(alvo); });
 // O progresso vai depois do #, que o navegador nao envia ao servidor
 function link() {
   const hs = L.contarHoras(tab, E.atividades), l = s => Object.keys(E.st).filter(i => E.st[i] === s).join('.');
-  return `${location.origin}${location.pathname}#g=${l(L.FEITA)}_${l(L.CURSANDO)}_${E.atual.replace('/', '-')}_${E.turno[0]}_${Math.round(hs.ac)}_${Math.round(hs.ext)}`;
+  return `${embutido?.site || location.origin + location.pathname}#g=${l(L.FEITA)}_${l(L.CURSANDO)}_${E.atual.replace('/', '-')}_${E.turno[0]}_${Math.round(hs.ac)}_${Math.round(hs.ext)}`;
 }
 $('#compartilhar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(link()); toast('Link copiado. Ele leva as matérias e o total de horas, sem a lista de atividades.'); }
@@ -458,16 +578,23 @@ const ponte = {
   semConta: () => { semDesfazer(); rasc = {}; alvo = null; E = doNavegador(); pintar(); },
 };
 
-const pega = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); };
+const arquivos = embutido?.arquivos || {}; // o que foi lido, para o arquivo sem internet levar igual
+const pega = async u => {
+  if (embutido) { if (arquivos[u]) return arquivos[u]; throw new Error(u); }
+  const r = await fetch(u, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(u);
+  return (arquivos[u] = await r.json());
+};
 try {
   const [c, sems, ativ] = await Promise.all([pega('dados/curriculo.json'), pega('dados/semestres.json'), pega('dados/atividades.json')]);
   tab = ativ; tipoDe = new Map(tab.tipos.map(t => [t.id, t])); cur = c; ix = L.indexar(c);
   (await Promise.all(sems.map(s => pega(`dados/horario-${s.replace('/', '-')}.json`).catch(() => null)))).forEach(h => { if (h) horarios[h.semestre] = h; });
   E = doNavegador();
   $('#rodape').innerHTML = `<p>Matérias e pré-requisitos do <a href="${esc(c.ppc.url)}">${esc(c.ppc.titulo)}</a>. Horários da <a href="${esc(c.horariosUrl)}">página da UEMG Divinópolis</a>.</p>
-    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. Sem conta, o progresso fica só neste navegador.</p>`;
+    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. ${embutido ? 'O' : 'Sem conta, o'} progresso fica só neste navegador.</p>`;
+  if (embutido) { conta.existe = false; $('#b-offline').textContent = 'Guardar cópia'; } else O.prepararCelular();
   pintar();
-  await iniciar(ponte);
+  if (!embutido) await iniciar(ponte);
   if (location.hash.startsWith('#g=')) { lerLink(); pintar(); }
 } catch (err) {
   console.error(err);

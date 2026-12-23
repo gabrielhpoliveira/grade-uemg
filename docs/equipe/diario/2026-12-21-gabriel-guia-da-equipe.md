@@ -1,14 +1,13 @@
-# Guia da equipe no lugar das instruções locais
+# Guia da equipe no CONTRIBUTING.md
 
 - Pessoa: Gabriel
-- Situação: pronto, esperando o ok do Junior
-- Arquivos reservados: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/ia/`, `.gitignore` e duas linhas do `README.md`
+- Situação: pronto, juntado na `main`
+- Arquivos reservados: `CONTRIBUTING.md`, `docs/equipe/`, `.gitignore` e duas linhas do `README.md`
 
 ## O que mudou
 
-- As regras do `CLAUDE.md` foram para o `CONTRIBUTING.md`. Nenhuma saiu; só o texto ficou voltado à equipe.
-- `CLAUDE.md` e `AGENTS.md` saíram do repositório e entraram no `.gitignore`.
-- `docs/ia/` virou `docs/equipe/`. Três diários já concluídos, que só tratavam desses arquivos, saíram e continuam no histórico.
+- As regras de trabalho foram reunidas no `CONTRIBUTING.md`. Nenhuma saiu; só o texto ficou voltado à equipe.
+- Os diários e as tarefas passaram para `docs/equipe/`. Três diários já concluídos saíram e continuam no histórico.
 - O README não diz mais "Projeto de aluno".
 
 ## Por quê
@@ -21,6 +20,4 @@ Testes de `ferramentas/testes.mjs` rodados no computador. Nada em `site/` mudou.
 
 ## Próximo passo
 
-- O Junior dá o ok no PR, porque o guia mudou.
-- Depois de juntar, cada um cria no próprio computador um `CLAUDE.md` com uma linha: "Leia e siga o CONTRIBUTING.md". O Git ignora esse arquivo.
-- Juntar este PR depois dos ramos abertos. Eles têm arquivos em `docs/ia/` e dariam conflito; é mais simples mover tudo de uma vez aqui.
+Nenhum.

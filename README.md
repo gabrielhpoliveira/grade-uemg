@@ -1,97 +1,52 @@
 # Grade de Engenharia de Computação
 
-Site para alunos da UEMG planejarem o curso: marque o que já fez e veja o que pode cursar, o que está travado e o que cada matéria libera.
+Site para alunos da UEMG Divinópolis planejarem o curso. Você marca as matérias que já fez e vê quais pode cursar, quais estão travadas e o que cada uma libera.
 
-**Acesse: [grade.gabrielhpo.duckdns.org](https://grade.gabrielhpo.duckdns.org)**
+**[Abrir o site](https://grade.gabrielhpo.duckdns.org)**
 
 ![Grade do curso com matérias feitas, em andamento, liberadas e travadas](docs/grade.png)
 
-## O que dá para fazer
+Para a matrícula, ele monta um semestre sem choque de horário ou completa o que você já escolheu, dentro do limite de créditos. Também estima um caminho até a formatura e soma as horas complementares e de extensão pela tabela do PPC.
 
-- **Grade:** marcar matérias como feitas ou cursando e ver na hora o que foi liberado. Ao abrir uma matéria, aparece a cadeia de pré-requisitos dela.
-- **Próximo semestre:** montar um plano dentro do limite de créditos, com as matérias que mais destravam no topo.
-- **Horário:** ver a semana com professor e sala, com aviso quando duas aulas batem.
+Dá para usar sem conta: o progresso fica no seu navegador. A conta serve para abrir o mesmo progresso em outro aparelho. O botão "Usar sem internet" baixa o site em um arquivo para o computador e mostra como instalar no celular.
 
-- **Atividades:** registrar horas complementares e de extensão, com link do certificado, e ver quanto vale pela tabela do PPC.
-- **Turno:** escolher manhã ou noite para ver primeiro as turmas certas.
-
-A conta (nome, e-mail e senha) guarda o progresso e abre em qualquer aparelho. Sem conta, ele fica só no navegador.
-
-## Como foi feito
-
-- **Site:** HTML, CSS e JavaScript puro, sem framework e sem build.
-- **Dados:** scripts em Python que geram o currículo a partir do PPC e leem os horários dos PDFs da universidade.
-- **Contas:** Python e SQLite, sem dependências, em `servidor/contas.py`.
-- **Testes:** `node:test` e `unittest`, cobrindo pré-requisitos, conflitos de horário e a consistência dos dados.
-- **Hospedagem:** VPS própria com Caddy e HTTPS automático.
-
-| Pasta | Conteúdo |
-|---|---|
-| `site/` | O site, pronto para publicar |
-| `site/dados/` | Currículo e horários em JSON |
-| `ferramentas/` | Importação dos dados, testes e publicação |
-| `vps/` | O que roda no servidor. Só o dono instala; mudar aqui não muda a VPS sozinho |
+Por enquanto só atende Engenharia de Computação. Os outros cursos de Divinópolis estão [no plano](docs/outros-cursos.md).
 
 ## Rodar no computador
+
+Com Python 3.10 ou mais novo, sem instalar mais nada:
 
 ```sh
 python ferramentas/servir.py
 ```
 
-Abra http://localhost:5178. Para rodar os testes:
+O site abre em http://localhost:5178. As contas criadas ali são de teste e ficam só no seu computador.
+
+Para rodar os testes e as conferências, você também precisa de Node 20 e Git 2.38:
 
 ```sh
-node --test ferramentas/testes.mjs
-python ferramentas/testar_contas.py
+git fetch --prune
+python ferramentas/conferir.py
 ```
 
-## Mudar o site
+## Como funciona
 
-Tudo que entra na `main` vai para o ar sozinho, em cerca de 2 minutos:
+O site é HTML, CSS e JavaScript puro, sem etapa de build, e fica em `site/`. As contas usam Python e SQLite, em `servidor/contas.py`. Os scripts de `ferramentas/` geram o currículo a partir do PPC e leem os horários dos PDFs da UEMG.
 
-1. Edite pelo próprio GitHub (abra o arquivo e clique no lápis) ou no seu computador, com commit e push.
-2. O GitHub roda os testes. Se algum falhar, o site continua como estava, e o erro aparece na aba **Actions**.
-3. Se passarem, a VPS busca a versão nova. O commit que está no ar aparece em [versao.txt](https://grade.gabrielhpo.duckdns.org/versao.txt).
+Achou um horário ou pré-requisito errado? [Abra uma issue](https://github.com/gabrielhpoliveira/grade-uemg/issues) dizendo a matéria e onde está a informação certa.
 
-Só o conteúdo de `site/` é publicado. Para voltar atrás, reverta o commit. Antes de editar no computador, rode `git pull`.
+## Documentação
 
-## Contas na VPS
-
-`servidor/` e `vps/` não vão para o ar com o push: rode `bash vps/instalar.sh` e, se `vps/bloco-caddy.txt` mudou, atualize o bloco no Caddyfile. O banco fica em `/var/lib/grade-contas`.
-
-O site não envia e-mail. Se alguém esquecer a senha, confirme que é a pessoa e gere um link (vale uma vez, por 48 horas):
-
-```sh
-ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py link EMAIL
-```
-
-### Cópia de segurança
-
-Todo dia, às 4h30, a VPS guarda uma cópia do banco em `/var/lib/grade-contas/copias` e mantém as 14 últimas. Quem apaga a conta some delas em até 14 dias. As cópias não têm sessões nem links de senha.
-
-Se a VPS se perder, essas cópias vão junto. Por isso, baixe uma para o seu computador toda semana:
-
-```sh
-bash vps/baixar-copia.sh
-```
-
-Ela fica em `copias-grade-uemg`, na sua pasta de usuário. Tem nome e e-mail dos alunos: não envie para ninguém nem para o Git, e apague as antigas.
-
-Para voltar uma cópia (todos precisam entrar de novo, e o banco atual é guardado antes, como `antes-...db`; apague esse arquivo quando não precisar mais):
-
-```sh
-ssh promo-vps sudo -u gradecontas ls /var/lib/grade-contas/copias
-ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py restaurar /var/lib/grade-contas/copias/contas-AAAA-MM-DD.db
-```
-
-## Atualizar o horário do semestre
-
-1. Baixe os PDFs matutino e noturno na [página de horários da UEMG](https://www.uemg.br/ensino-divinopolis/horarios-de-aula) e guarde em `fontes/` (pasta que não vai para o Git).
-2. Instale a dependência com `pip install pymupdf` e rode `python ferramentas/importar_horario.py 2027/1 fontes/matutino.pdf fontes/noturno.pdf`.
-3. Compare com o PDF. Células mescladas podem vir erradas; corrija em `ferramentas/correcoes-2027-1.json`, usando o de 2026-2 como modelo, e rode de novo.
-4. Rode os testes e publique (veja abaixo).
-
-Se o PPC mudar, edite a tabela em `ferramentas/gerar_curriculo.py` e rode o script. Ele confere se os créditos fecham com o total do PPC.
+| Página | Assunto |
+|---|---|
+| [Guia da equipe](CONTRIBUTING.md) | Ramos, PRs e cuidados com os dados de quem usa |
+| [Roadmap](docs/ROADMAP.md) | O que está pronto e o que vem depois |
+| [Tarefas](docs/equipe/TAREFAS.md) | O que dá para pegar agora |
+| [Dados](docs/dados.md) | Atualizar o horário e o currículo |
+| [Operação](docs/operacao.md) | Publicação, contas e cópia de segurança |
+| [Outros cursos](docs/outros-cursos.md) | Plano para atender toda a unidade |
+| [Padrão de código](docs/padroes/codigo.md) | Nomes, estilo, segurança e testes |
+| [Padrão de documentação](docs/padroes/documentacao.md) | Onde fica cada documento e como escrever |
 
 ---
 

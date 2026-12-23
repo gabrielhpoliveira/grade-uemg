@@ -1,0 +1,20 @@
+# Compara o PR com os outros ramos abertos, para um conflito aparecer antes de juntar.
+# Bloqueia: nome ou destino fora do padrao e conflito com o destino.
+# So avisa: outro ramo mexendo nos mesmos arquivos.
+name: Conferir ramos
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions: { contents: read }
+concurrency: { group: "ramos-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  ramos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}" }
+      - run: python3 ferramentas/conferir_ramos.py --ramo "$RAMO" --destino "$DESTINO"
+        env:
+          RAMO: ${{ github.head_ref }}
+          DESTINO: ${{ github.base_ref }}
