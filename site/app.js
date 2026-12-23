@@ -95,7 +95,8 @@ function pintarResumo() {
       <span><b>${conta('cursando')}</b> cursando</span>
       <span><b>${conta('liberada')}</b> liberadas</span>
       <span><b>${conta('travada')}</b> travadas</span>
-      ${zero ? '' : min ? `<span>Dá para terminar as matérias no <b>${fmt(daqui(min))}</b></span>` : c ? '<span>Último semestre de matérias</span>' : '<span><b>Todas as matérias feitas</b></span>'}
+      ${zero ? '' : min ? `<span>Dá para terminar as matérias no <b>${fmt(daqui(min))}</b></span>`
+        : c ? '<span>Último semestre de matérias</span>' : '<span><b>Todas as matérias feitas</b></span>'}
       <div class="turno"><span id="r-turno">Estudo de</span><div class="seg" role="group" aria-labelledby="r-turno">${Object.entries(TURNO).map(([v, t]) => `<button data-acao="turno" data-turno="${v}" aria-pressed="${E.turno === v}">${t.toLowerCase()}</button>`).join('')}</div></div>
     </div>
     ${zero ? `<div class="comeco"><label for="ate">Para começar rápido, já concluí tudo até o</label>
@@ -278,7 +279,8 @@ function blocoAtrasadas(st, vez) {
       n ? ` Segura ${plural(n, 'matéria', 'matérias')} pela frente.` : ''}</small></span></li>`;
   }).join('');
   return l.length < 6 ? `<div class="bloco"><h2>Matérias atrasadas</h2><ul class="lista">${itens}</ul></div>`
-    : `<details class="bloco"><summary>Matérias atrasadas (${l.length})</summary><ul class="lista">${itens}</ul></details>`;
+    : `<details class="bloco"><summary>Matérias atrasadas (${l.length})</summary>
+      <ul class="lista">${itens}</ul></details>`;
 }
 let memoria = {}; // o calculo ate a formatura so roda de novo quando algo que ele usa muda
 function blocoFormatura(st) {
@@ -439,7 +441,8 @@ function pintarPlano() {
       <p class="suave">${h ? 'Pelo horário publicado pela UEMG.' : 'O horário desse semestre ainda não está no site. A lista usa o semestre em que cada matéria costuma abrir.'} As que mais destravam vêm primeiro.</p>
       ${g.sim.length ? lista(g.sim) : '<p class="vazio">Nenhuma matéria liberada que costume abrir nesse semestre.</p>'}</div>
     ${g.fora.length ? `<div class="bloco"><h2>Liberadas, mas fora do horário publicado</h2><p class="suave">TCC e estágio às vezes não aparecem no quadro. Confirme com a coordenação.</p>${lista(g.fora)}</div>` : ''}
-    ${g.cedo.length ? `<details class="bloco"><summary>Liberadas, mas cedo para o seu período (${g.cedo.length})</summary>
+    ${g.cedo.length ? `<details class="bloco">
+      <summary>Liberadas, mas cedo para o seu período (${g.cedo.length})</summary>
       <p class="suave">O pré-requisito deixa, mas estágio, TCC e optativas costumam ficar para o fim do curso.</p>
       ${lista(g.cedo)}</details>` : ''}
     ${g.outro.length ? `<details class="bloco"><summary>Liberadas, mas costumam abrir só no outro semestre (${g.outro.length})</summary>${lista(g.outro)}</details>` : ''}
