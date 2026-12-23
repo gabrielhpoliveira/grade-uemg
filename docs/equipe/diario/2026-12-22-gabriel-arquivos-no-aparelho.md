@@ -23,9 +23,9 @@
 ## Como foi conferido
 
 - Testes novos em `ferramentas/testes.mjs`: filtros, limpeza do que vem de fora, nomes, lista e ZIP com defeito.
-- No navegador do computador e em 360 px, no tema escuro: guardar, classificar em lote, filtrar por data, baixar, apagar, desfazer, abrir o ZIP e recarregar.
+- No navegador do computador e em 360 px, nos dois temas: guardar, classificar em lote, filtrar por data, baixar, apagar, desfazer, abrir o ZIP e recarregar.
 - No Edge, com o arquivo sem internet aberto direto do disco: guardou, reabriu e mostrou PDF e foto.
-- Não foi conferido: celular de verdade, Safari, Firefox, o botão Compartilhar, o tema claro e muitos arquivos grandes.
+- Não foi conferido: celular de verdade, Safari, Firefox, o botão Compartilhar e muitos arquivos grandes.
 
 ## Próximo passo
 
