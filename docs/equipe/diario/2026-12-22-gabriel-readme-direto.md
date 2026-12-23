@@ -1,21 +1,27 @@
 # README mais direto
 
 - Pessoa: Gabriel
-- Situação: em andamento
+- Situação: pronto
 - Arquivos reservados: `README.md` e `docs/grade.png`
 
 ## O que mudou
 
-Ainda nada. A ideia é encurtar o README e trocar a imagem, que não mostra a aba Atividades.
+- O README conta em três parágrafos o que o site faz, no lugar da lista de recursos.
+- Entraram o limite de hoje (só Engenharia de Computação), o que precisa estar instalado e onde avisar de um dado errado.
+- A imagem mostra a tela atual. A antiga não tinha a aba Atividades, o turno nem os botões de conta e de uso sem internet.
 
 ## Por quê
 
-O README virou uma lista de recursos, e quem chega pela primeira vez demora para entender o que o site faz.
+- Quem chegava pela primeira vez lia uma ficha com 16 itens em negrito antes de saber como rodar.
+- O passo a passo de uso sem internet saiu porque a própria janela do site já explica.
+- A tabela de pastas saiu. O aviso de que `vps/` não vai para o ar sozinho continua em `docs/operacao.md`.
 
 ## Como foi conferido
 
-Ainda não foi.
+- `python ferramentas/conferir.py`.
+- A imagem foi feita com o site rodando no computador, em 1360 x 800, com um progresso de exemplo.
 
 ## Próximo passo
 
-Reescrever o texto e gerar a imagem nova.
+- Escolher a licença com o Junior. Hoje o repositório não tem nenhuma.
+- Refazer `docs/grade.png` quando a tela da grade mudar.
