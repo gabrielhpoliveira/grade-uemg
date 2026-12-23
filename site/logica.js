@@ -163,6 +163,24 @@ export function procurarTipos(tab, texto) {
     return termos.every(x => palavras.some(p => p.startsWith(x.replace(/s$/, ''))));
   });
 }
+// ---------- hora da aula ----------
+const minutos = hr => { const [h, m] = hr.split(':').map(Number); return h * 60 + m; };
+// O PDF so traz o comeco. As aulas seguidas comecam a cada 50 minutos, entao cada uma dura isso
+export function fimDaAula(hr) {
+  const m = minutos(hr) + 50;
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+}
+// Uma aula logo depois da outra, contando o intervalo de 15 minutos
+export const emSeguida = (a, b) => minutos(b) > minutos(a) && minutos(b) - minutos(a) <= 65;
+// Troca de turma que tira um choque, de preferencia no turno do aluno: { id, turma }, ou null. minhas: [[id, turma]]
+export function trocaQueResolve(ix, minhas, horario, [a, b], turno) {
+  const servem = [a, b].flatMap(id => {
+    const outras = minhas.filter(([i]) => i !== id);
+    return turmasDe(ix.get(id), horario).filter(t => !outras.some(x => conflitos([[id, t], x]).length))
+      .map(turma => ({ id, turma }));
+  });
+  return servem.find(x => x.turma.turno === turno) || servem[0] || null;
+}
 // So aceita endereco da web: "javascript:" e afins viram vazio
 export function linkSeguro(s) {
   s = String(s ?? '').trim();
@@ -253,7 +271,9 @@ function turmasNoTurno(d, horario, turno) {
 // Monta o proximo semestre. objetivo: 'regular' (atrasadas e as do periodo), 'maximo' (mais creditos)
 // ou 'completar' (mantem as fixas e enche o resto). st ja vem com o semestre atual fechado.
 // fixas: Map de id para a turma escolhida, ou null. turno vazio aceita os dois
-export function sugerir(ix, st, semestre, horario, { objetivo, turno = null, teto = 32, fixas = new Map() }) {
+// certo: false quando o horario e de outro semestre e so serve para estimar choque
+export function sugerir(ix, st, semestre, horario, opcoesDoAluno) {
+  const { objetivo, turno = null, teto = 32, fixas = new Map(), certo = true } = opcoesDoAluno;
   const vez = periodoDaVez(ix, st, semestre), opcoes = [], outroTurno = [];
   for (const d of ix.values()) {
     if (situacao(ix, st, d.id) !== 'liberada') continue;
@@ -262,9 +282,9 @@ export function sugerir(ix, st, semestre, horario, { objetivo, turno = null, tet
       opcoes.push({ d, valor: 0, turmas: t ? [t] : turmasDe(d, horario), fixa: true });
       continue;
     }
-    if (oferta(d, semestre, horario) !== 'sim' || cedoDemais(d, vez)) continue;
+    if (oferta(d, semestre, certo ? horario : null) !== 'sim' || cedoDemais(d, vez)) continue;
     if (objetivo === 'regular' && d.periodo > vez) continue;
-    const turmas = turmasNoTurno(d, horario, turno);
+    const turmas = turmasNoTurno(d, horario, turno) || (certo ? null : []);
     if (!turmas) { outroTurno.push(d.id); continue; }
     const destrava = descendentes(ix, d.id).size;
     const atraso = vez - d.periodo;
@@ -327,15 +347,16 @@ export function caminhoAte(ix, st, atual, alvo, horarios = {}) {
   }
   return [...passos.values()];
 }
-// Liberadas que, se ficarem fora do proximo semestre, empurram o fim do curso
-export function naoPodemEsperar(ix, st, atual, horarios = {}, teto = 32) {
+// Liberadas que, se ficarem fora do proximo semestre, empurram o fim do curso.
+// previsto: em quantos semestres o plano ja termina. Sem ele, avisaria de atraso que cabe na previsao
+export function naoPodemEsperar(ix, st, atual, horarios = {}, teto = 32, previsto = 0) {
   const abertas = [...ix.values()].filter(d => st[d.id] !== FEITA);
   const porCredito = Math.ceil(abertas.reduce((a, d) => a + d.creditos, 0) / teto);
   const fim = pular => {
     const { cedo } = calendario(ix, st, atual, horarios, pular);
     return Math.max(porCredito, ...abertas.map(d => cedo(d.id)));
   };
-  const { cedo } = calendario(ix, st, atual, horarios), normal = fim(null);
+  const { cedo } = calendario(ix, st, atual, horarios), normal = Math.max(fim(null), previsto);
   return abertas.filter(d => cedo(d.id) === 1 && fim(d.id) > normal).map(d => d.id);
 }
 
@@ -345,6 +366,14 @@ export function horarioParecido(horarios, semestre) {
   if (horarios[semestre]) return { horario: horarios[semestre], certo: true };
   const iguais = Object.keys(horarios).filter(s => s < semestre && s.slice(-1) === semestre.slice(-1)).sort();
   return { horario: horarios[iguais.at(-1)] || null, certo: false };
+}
+// Quantas aulas por semana existem em um turno no horario mais novo: dias uteis e sabado
+export function espacoDoTurno(horarios, turno) {
+  const h = horarios[Object.keys(horarios).sort().at(-1)], semana = new Set(), sabado = new Set();
+  for (const t of h?.turmas || []) if (t.turno === turno) {
+    for (const [dia, hora] of t.aulas) (dia === 6 ? sabado : semana).add(`${dia} ${hora}`);
+  }
+  return { semana: semana.size, sabado: sabado.size };
 }
 // Ultimo semestre (1 = o proximo) em que cada materia pode ser feita para terminar em n
 function prazos(ix, st, semestres) {
@@ -366,7 +395,7 @@ const PESOS = [
   (ix, d, folga) => d.creditos * 1000 / (1 + folga) + descendentes(ix, d.id).size * 50 + 10 - d.periodo,
   (ix, d) => d.creditos * 1000 * Math.max(1, 12 - d.periodo) + descendentes(ix, d.id).size * 50,
 ];
-function simular(ix, st, semestres, horarios, turno, teto, peso) {
+function simular(ix, st, semestres, horarios, turno, teto, peso, emOrdem) {
   const prazo = prazos(ix, st, semestres), saida = [];
   if ([...prazo.values()].some(q => q < 1)) return null;
   let atual = { ...st };
@@ -377,13 +406,14 @@ function simular(ix, st, semestres, horarios, turno, teto, peso) {
       if (situacao(ix, atual, d.id) !== 'liberada' || (d.abre && d.abre !== +semestre.slice(-1))) continue;
       const folga = prazo.get(d.id) - i - 1;
       if (folga > 0 && cedoDemais(d, vez)) continue;
-      // O PPC deixa fazer o Estagio III antes do II, mas a sugestao segue a ordem
+      // O PPC deixa fazer o Estagio III antes do II, mas a sugestao segue a ordem quando da
       const anterior = x => ehEstagio(x) && x.id < d.id && !atual[x.id];
-      if (folga > 0 && ehEstagio(d) && [...ix.values()].some(anterior)) continue;
+      const foraDeOrdem = emOrdem && ehEstagio(d) && [...ix.values()].some(anterior);
       if (certo && oferta(d, semestre, horario) === 'fora') continue;
       const turmas = turmasNoTurno(d, horario, turno) || (certo ? null : []);
       if (!turmas) continue;
-      opcoes.push({ d, valor: folga <= 0 ? 1e6 : peso(ix, d, folga), turmas, urgente: folga <= 0 });
+      const valor = folga <= 0 ? 1e6 : peso(ix, d, folga) * (foraDeOrdem ? 0.2 : 1);
+      opcoes.push({ d, valor, turmas, urgente: folga <= 0 });
     }
     const plano = montar(opcoes, teto, 1500);
     if (opcoes.some(o => o.urgente && !plano.has(o.d.id))) return null;
@@ -395,13 +425,14 @@ function simular(ix, st, semestres, horarios, turno, teto, peso) {
 // Plano semestre a semestre para terminar em n semestres, com a menor carga que resolve. null se nao achou
 export function planoAte(ix, st, atual, n, horarios, { turno = null, teto = 32 } = {}) {
   const semestres = [];
-  for (let s = atual; semestres.length < n;) semestres.push(s = proximoSemestre(s));
+  for (let s = atual; semestres.length < n + 2;) semestres.push(s = proximoSemestre(s));
   let falta = 0;
   for (const d of ix.values()) if (st[d.id] !== FEITA) falta += d.creditos;
-  for (let c = Math.ceil(falta / n); c <= teto; c++) {
-    for (const peso of PESOS) {
-      const p = simular(ix, st, semestres, horarios, turno, c, peso);
-      if (p) return p;
+  for (const emOrdem of [true, false]) for (let c = Math.ceil(falta / n); c <= teto; c++) {
+    // Com o prazo folgado as urgencias mudam, e as vezes sai um caminho mais leve que acaba em n do mesmo jeito
+    for (const folga of [0, 1, 2]) for (const peso of PESOS) {
+      const p = simular(ix, st, semestres.slice(0, n + folga), horarios, turno, c, peso, emOrdem);
+      if (p && p.slice(n).every(s => !s.ids.length)) return p.slice(0, n);
     }
   }
   return null;
@@ -420,21 +451,33 @@ export function fimComPlano(ix, st, atual, ids, horarios, opcoes = {}) {
   return n == null ? null : n + 1;
 }
 // O sugerir olha so para o proximo semestre, e o plano dele pode empurrar a formatura. Se empurrar, parte do
-// caminho mais curto e completa com o objetivo pedido. 'leve' e so o primeiro passo desse caminho.
+// caminho mais curto e completa com o objetivo pedido. 'leve' fica so com o que nao
+// pode esperar, e 'equilibrado' e o primeiro passo do caminho, que divide a carga.
 // adiantou: true quando precisou trocar
 export function sugerirNoPrazo(ix, st, atual, horarios, opcoes) {
-  const leve = opcoes.objetivo === 'leve', prox = proximoSemestre(atual);
-  const r = sugerir(ix, st, prox, horarios[prox], leve ? { ...opcoes, objetivo: 'regular' } : opcoes);
+  const leve = opcoes.objetivo === 'leve', igual = opcoes.objetivo === 'equilibrado', prox = proximoSemestre(atual);
+  const { horario, certo } = horarioParecido(horarios, prox);
+  const pedir = mais => sugerir(ix, st, prox, horario, { ...opcoes, certo, ...mais });
+  const r = pedir(leve || igual ? { objetivo: 'regular' } : {});
   if (!r.plano?.size || opcoes.objetivo === 'completar') return r;
   const min = formaturaMaisCedo(ix, st, atual, horarios, opcoes);
-  if (leve && min) return { ...r, plano: planoAte(ix, st, atual, min, horarios, opcoes)[0].plano, fora: [] };
   const noPrazo = plano => {
     const n = fimComPlano(ix, st, atual, [...plano.keys()], horarios, opcoes);
     return n != null && n <= min;
   };
-  if (min == null || noPrazo(r.plano)) return r;
-  const [primeiro] = planoAte(ix, st, atual, min, horarios, opcoes);
-  const cheio = sugerir(ix, st, prox, horarios[prox], { ...opcoes, fixas: primeiro.plano });
+  if (min == null || (!leve && !igual && noPrazo(r.plano))) return r;
+  const [primeiro] = planoAte(ix, st, atual, min, horarios, opcoes), base = new Map(primeiro.plano);
+  if (igual) return { ...r, plano: base, fora: [] };
+  // Tira o que pode esperar, comecando pelas que nada depende delas
+  const cred = () => [...base.keys()].reduce((a, i) => a + ix.get(i).creditos, 0);
+  const solta = i => descendentes(ix, i).size * 10 - ix.get(i).creditos;
+  for (const i of [...base.keys()].sort((a, b) => solta(a) - solta(b))) {
+    if (leve && cred() - ix.get(i).creditos < (opcoes.minimo || 1)) continue;
+    const sem = new Map([...base].filter(([k]) => k !== i));
+    if (noPrazo(sem)) base.delete(i);
+  }
+  if (leve) return { ...r, plano: base, fora: [] };
+  const cheio = pedir({ fixas: base });
   if (cheio.plano && noPrazo(cheio.plano)) return { ...cheio, adiantou: true };
   return { ...r, plano: primeiro.plano, fora: r.fora.filter(i => !primeiro.plano.has(i)), adiantou: true };
 }
@@ -446,8 +489,10 @@ export function compararCenarios(ix, st, atual, reprovadas, horarios, opcoes = {
   const cenario = quais => {
     const dep = fechar(st, quais), livres = [...ix.values()].filter(d => situacao(ix, dep, d.id) === 'liberada');
     const abertas = [...ix.values()].filter(d => dep[d.id] !== FEITA);
+    const fim = abertas.length ? formaturaMaisCedo(ix, dep, atual, horarios, opcoes) : 0;
+    const caminho = fim ? planoAte(ix, dep, atual, fim, horarios, opcoes) : [];
     return {
-      fim: abertas.length ? formaturaMaisCedo(ix, dep, atual, horarios, opcoes) : 0,
+      fim, pico: Math.max(0, ...caminho.map(s => s.ids.reduce((a, i) => a + ix.get(i).creditos, 0))),
       creditos: abertas.reduce((a, d) => a + d.creditos, 0),
       livres: livres.map(d => d.id),
       abrem: livres.filter(d => oferta(d, prox, horarios[prox]) === 'sim').length,

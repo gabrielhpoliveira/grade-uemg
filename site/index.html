@@ -21,13 +21,16 @@
   </div>
   <nav class="abas" role="tablist" aria-label="Seções">
     <button role="tab" id="t-grade" aria-controls="grade" data-aba="grade">Grade</button>
-    <button role="tab" id="t-plano" aria-controls="plano" data-aba="plano">Próximo semestre</button>
+    <button role="tab" id="t-plano" aria-controls="plano" data-aba="plano">
+      <span class="longo">Próximo semestre</span><span class="breve">Plano</span></button>
     <button role="tab" id="t-horario" aria-controls="horario" data-aba="horario">Horário</button>
     <button role="tab" id="t-atividades" aria-controls="atividades" data-aba="atividades">Horas</button>
     <button role="tab" id="t-arquivos" aria-controls="arquivos" data-aba="arquivos">Arquivos</button>
   </nav>
-  <button class="btn" id="b-offline" data-acao="offline">Usar sem internet</button>
-  <button class="btn" id="compartilhar">Copiar meu link</button>
+  <details class="mais"><summary class="btn">Mais</summary><div>
+    <button id="b-offline" data-acao="offline">Usar sem internet</button>
+    <button id="compartilhar">Copiar meu link</button>
+  </div></details>
   <button class="btn" id="conta" hidden>Entrar</button>
 </header>
 <noscript><p class="aviso">Este site precisa de JavaScript para calcular a sua grade.</p></noscript>
