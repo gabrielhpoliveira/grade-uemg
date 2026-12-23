@@ -135,6 +135,7 @@ dialog::backdrop{background:#00000080}
 .montar .oque{min-width:0}
 .opcao{display:inline-flex;gap:12px;align-items:center;padding:12px 0;cursor:pointer}
 .opcao input{width:19px;height:19px;margin:0;accent-color:var(--acento)}
+.urgente{display:block;color:var(--tinta);font-weight:500}
 .recado{border-left:2px solid var(--acento);padding-left:12px;max-width:68ch}
 .nao-cabe{display:block;color:var(--erro)}
 .prazo{justify-items:start;margin-bottom:12px}
@@ -202,3 +203,15 @@ body.com-detalhe{padding-bottom:340px}
 }
 @media (max-width:520px){.metas{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.relatorio{display:none}
+@media print{
+  :root{--fundo:#fff;--placa:#fff;--tinta:#000;--suave:#333;--linha:#999}
+  body>:not(.relatorio){display:none}
+  .relatorio{display:block;font-size:12px}
+  .relatorio h1{font-size:20px}
+  .relatorio h2{font-size:14px;margin:16px 0 4px;break-after:avoid}
+  .relatorio ul{margin:0;padding-left:18px}
+  .relatorio table{width:100%;border-collapse:collapse}
+  .relatorio th,.relatorio td{border:1px solid var(--linha);padding:4px 8px;text-align:left}
+  .relatorio tr,.relatorio li{break-inside:avoid}
+}
