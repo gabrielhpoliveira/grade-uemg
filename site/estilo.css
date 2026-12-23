@@ -103,6 +103,8 @@ button,.card{transition:opacity .15s var(--curva),background-color .15s var(--cu
 .acoes{display:flex;gap:16px}
 #atividades .bloco h2{margin-bottom:12px}
 dialog{border:1px solid var(--linha);border-radius:12px;padding:0;background:var(--placa);color:var(--tinta);box-shadow:var(--sombra);width:min(420px,calc(100vw - 24px))}
+dialog.larga{width:min(640px,calc(100vw - 24px))}
+.texto p{max-width:70ch}
 dialog::backdrop{background:#00000080}
 .janela{position:relative;padding:24px;display:grid;gap:16px}
 .janela h2{padding-right:88px;overflow-wrap:anywhere}

@@ -1,8 +1,8 @@
 // Guarda o site no aparelho para abrir sem internet. So entra em acao para quem pediu ou instalou (offline.js).
 // Uma versao inteira por vez: misturar arquivo novo com antigo deixaria a pagina em branco.
 const PREFIXO = 'grade-uemg-', SEM_VERSAO = PREFIXO + 'sem-versao';
-const ARQUIVOS = ['./', 'estilo.css', 'app.js', 'logica.js', 'conta.js', 'offline.js', 'icone.svg', 'icone-192.png',
-  'icone-512.png', 'icone-cheio.png', 'manifesto.json', 'dados/curriculo.json', 'dados/semestres.json',
+const ARQUIVOS = ['./', 'estilo.css', 'app.js', 'logica.js', 'conta.js', 'offline.js', 'textos.js', 'icone.svg',
+  'icone-192.png', 'icone-512.png', 'icone-cheio.png', 'manifesto.json', 'dados/curriculo.json', 'dados/semestres.json',
   'dados/atividades.json'];
 
 async function nomeAtual() {
