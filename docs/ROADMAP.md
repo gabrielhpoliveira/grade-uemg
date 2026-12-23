@@ -25,7 +25,7 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Privacidade | Ler o que o site guarda e os termos, baixar os próprios dados e apagar a conta |
 | Sem internet | Usar em um arquivo no computador ou instalado no celular, com cópia do progresso em JSON |
 
-Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.
+Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas.
 
 ## Em andamento
 
@@ -40,7 +40,7 @@ Por trás: ramos organizados, padrões de código e de documentação, testes au
 ### Etapa 1. Base para trabalhar em dupla
 
 - [ ] `pequena` Proteger `main` e `desenvolvimento` no GitHub
-- [ ] `pequena` Confirmar a cópia de segurança na VPS
+- [x] `pequena` Confirmar a cópia de segurança na VPS
 - [ ] `pequena` Separar a aba Atividades em um arquivo próprio
 
 Pronta quando os dois conseguem mexer em abas diferentes sem conflito e o login pode ser divulgado.
