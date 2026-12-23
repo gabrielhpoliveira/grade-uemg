@@ -135,6 +135,10 @@ dialog::backdrop{background:#00000080}
 .montar .oque{min-width:0}
 .opcao{display:inline-flex;gap:12px;align-items:center;padding:12px 0;cursor:pointer}
 .opcao input{width:19px;height:19px;margin:0;accent-color:var(--acento)}
+.comparar{margin-top:16px;display:grid;gap:8px}
+.comparar .metas{margin-bottom:0;gap:16px}
+.comparar .meta{border:1px solid var(--linha);border-radius:12px;padding:12px 16px;gap:4px}
+.comparar p{margin:0}
 .urgente{display:block;color:var(--tinta);font-weight:500}
 .recado{border-left:2px solid var(--acento);padding-left:12px;max-width:68ch}
 .nao-cabe{display:block;color:var(--erro)}
