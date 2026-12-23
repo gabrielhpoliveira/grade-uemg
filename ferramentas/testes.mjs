@@ -81,6 +81,11 @@ test('copia do progresso vai e volta', () => {
   for (const s of ['', 'oi', '[]', 'null', '{"tipo":"outra","progresso":{}}', '{"tipo":"copia-grade-uemg"}'])
     assert.equal(O.lerCopia(s), null, s);
 });
+test('copia com conta leva nome e e-mail, e abre igual', () => {
+  const c = O.criarCopia({ st: {} }, 'x', '2026-12-22', { nome: 'Ana', email: 'ana@exemplo.com' });
+  assert.deepEqual(JSON.parse(c).conta, { nome: 'Ana', email: 'ana@exemplo.com' });
+  assert.deepEqual(O.lerCopia(c), { st: {} });
+});
 test('celular sem internet: a lista tem todos os arquivos do site', () => {
   const lista = texto('servico.js').match(/ARQUIVOS = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1));
   const todos = fs.readdirSync(SITE, { recursive: true, withFileTypes: true }).filter(f => f.isFile())

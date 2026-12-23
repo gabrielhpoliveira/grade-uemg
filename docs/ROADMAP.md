@@ -20,6 +20,7 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |
 | Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
 | Conta | Guardar o progresso e abrir em outro aparelho, ou usar sem conta. A senha nova por e-mail está pronta e falta ligar na VPS |
+| Privacidade | Ler o que o site guarda e os termos, baixar os próprios dados e apagar a conta |
 | Sem internet | Usar em um arquivo no computador ou instalado no celular, com cópia do progresso em JSON |
 
 Por trás: ramos organizados, padrões de código e de documentação, testes automáticos, publicação pelo GitHub e cópia de segurança diária das contas. A cópia está programada, mas falta confirmar que roda na VPS.

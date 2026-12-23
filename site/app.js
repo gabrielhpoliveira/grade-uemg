@@ -1,6 +1,7 @@
 import * as L from './logica.js';
 import { conta, guardar, iniciar } from './conta.js';
 import * as O from './offline.js';
+import { TEXTOS, janelaTexto } from './textos.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -488,10 +489,13 @@ document.addEventListener('click', e => {
       try { await O.baixarSite(dados); $('#offline').close(); toast('Arquivo baixado. Abra com dois cliques.'); }
       catch { $('#offline').close(); toast('Não deu para baixar. Confira a internet e tente de novo.'); }
     },
+    texto: () => abrirTexto(b.dataset.texto),
+    fechartexto: () => $('#textos').close(),
     instalar: () => { $('#offline').close(); O.instalar(); },
     baixarcopia: () => {
-      O.baixar(`grade-uemg-copia-${hoje()}.json`, 'application/json', O.criarCopia(E, cur.curso, hoje()));
-      $('#offline').close(); toast('Cópia baixada. Guarde em um lugar seguro.');
+      const eu = conta.eu ? { nome: conta.eu.nome, email: conta.eu.email } : undefined;
+      O.baixar(`grade-uemg-copia-${hoje()}.json`, 'application/json', O.criarCopia(E, cur.curso, hoje(), eu));
+      $('#offline').close(); $('#janela').close(); toast('Cópia baixada. Guarde em um lugar seguro.');
     },
     verplano: () => $('.lado').scrollIntoView({ behavior: 'smooth', block: 'center' }),
     periodo: () => { const p = +b.dataset.p, on = !!b.dataset.on; mudar(() => { cur.disciplinas.filter(d => d.periodo === p).forEach(d => { if (on) { E.st[d.id] = L.FEITA; delete E.escolhas[d.id]; } else delete E.st[d.id]; }); }, `${p}º período ${on ? 'marcado como feito' : 'desmarcado'}.`); },
@@ -518,7 +522,21 @@ async function abrirCopia(campo) {
   rasc = {}; alvo = null;
   mudar(() => { E = limpar(p); }, 'Cópia aberta. O progresso dela está na tela.');
 }
-$('#offline').addEventListener('click', e => { if (e.target === e.currentTarget) e.target.close(); });
+function abrirTexto(qual) {
+  const d = $('#textos');
+  d.innerHTML = janelaTexto(qual);
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+// grade.../#privacidade e #termos: endereco para divulgar
+function abrirPeloEndereco() {
+  const qual = location.hash.slice(1);
+  if (Object.hasOwn(TEXTOS, qual)) abrirTexto(qual);
+}
+addEventListener('hashchange', abrirPeloEndereco);
+for (const d of ['#offline', '#textos']) {
+  $(d).addEventListener('click', e => { if (e.target === e.currentTarget) e.target.close(); });
+}
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset;
   if (t.id === 'abrir-copia') return void abrirCopia(t);
@@ -591,11 +609,14 @@ try {
   (await Promise.all(sems.map(s => pega(`dados/horario-${s.replace('/', '-')}.json`).catch(() => null)))).forEach(h => { if (h) horarios[h.semestre] = h; });
   E = doNavegador();
   $('#rodape').innerHTML = `<p>Matérias e pré-requisitos do <a href="${esc(c.ppc.url)}">${esc(c.ppc.titulo)}</a>. Horários da <a href="${esc(c.horariosUrl)}">página da UEMG Divinópolis</a>.</p>
-    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. ${embutido ? 'O' : 'Sem conta, o'} progresso fica só neste navegador.</p>`;
+    <p>Site feito por aluno, sem vínculo oficial com a UEMG. Na matrícula, vale o que a coordenação confirmar. ${embutido ? 'O' : 'Sem conta, o'} progresso fica só neste navegador.</p>
+    <p><button class="link" data-acao="texto" data-texto="privacidade">Privacidade</button>
+      <button class="link" data-acao="texto" data-texto="termos">Termos de uso</button></p>`;
   if (embutido) { conta.existe = false; $('#b-offline').textContent = 'Guardar cópia'; } else O.prepararCelular();
   pintar();
   if (!embutido) await iniciar(ponte);
   if (location.hash.startsWith('#g=')) { lerLink(); pintar(); }
+  abrirPeloEndereco();
 } catch (err) {
   console.error(err);
   $('#grade').innerHTML = '<p class="vazio">Não deu para carregar as matérias. Confira a internet e recarregue a página.</p>';
