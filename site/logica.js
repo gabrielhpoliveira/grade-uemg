@@ -348,3 +348,29 @@ export function formaturaMaisCedo(ix, st, atual, horarios, opcoes = {}) {
   for (let n = min; n <= min + 8; n++) if (planoAte(ix, st, atual, n, horarios, opcoes)) return n;
   return null;
 }
+// O que muda se o aluno repetir as reprovadas, em vez de passar em tudo que esta cursando.
+// fim: semestres ate acabar as materias (null se nao achou). presas: liberadas so para quem passa.
+// atrasoDoisTurnos: o atraso que sobra se quem repete aceitar turmas de manha e de noite, ou null se nao ajuda
+export function compararCenarios(ix, st, atual, reprovadas, horarios, opcoes = {}) {
+  const prox = proximoSemestre(atual);
+  const cenario = quais => {
+    const dep = fechar(st, quais), livres = [...ix.values()].filter(d => situacao(ix, dep, d.id) === 'liberada');
+    const acabou = [...ix.keys()].every(id => dep[id] === FEITA);
+    return {
+      fim: acabou ? 0 : formaturaMaisCedo(ix, dep, atual, horarios, opcoes),
+      livres: livres.map(d => d.id),
+      abrem: livres.filter(d => oferta(d, prox, horarios[prox]) === 'sim').length,
+    };
+  };
+  const passa = cenario(new Set()), repete = cenario(reprovadas);
+  // A busca do caminho nao e exata: sem isto, repetir poderia parecer mais rapido que passar
+  if (passa.fim != null && repete.fim != null) repete.fim = Math.max(passa.fim, repete.fim);
+  const presas = passa.livres.filter(id => !repete.livres.includes(id));
+  const atraso = passa.fim == null || repete.fim == null ? null : repete.fim - passa.fim;
+  let atrasoDoisTurnos = null;
+  if (atraso > 0 && opcoes.turno) {
+    const n = formaturaMaisCedo(ix, fechar(st, reprovadas), atual, horarios, { ...opcoes, turno: null });
+    if (n != null && n < repete.fim) atrasoDoisTurnos = Math.max(0, n - passa.fim);
+  }
+  return { passa, repete, presas, atraso, atrasoDoisTurnos };
+}

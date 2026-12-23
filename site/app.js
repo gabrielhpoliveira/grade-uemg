@@ -260,6 +260,37 @@ function blocoFormatura(st) {
       Horas complementares e extensão são contadas à parte.</p></div>`;
 }
 
+let comparado = {}; // como a memoria da formatura: so refaz a conta quando algo muda
+function blocoComparar(nao) {
+  if (!nao.size) return '<p class="suave dica">Ao desmarcar uma, aparece aqui o que muda até a formatura.</p>';
+  const chave = JSON.stringify([E.st, E.atual, [...nao], turnoAceito()]);
+  if (comparado.chave !== chave) {
+    const op = { turno: turnoAceito(), teto: cur.creditosMax };
+    comparado = { chave, r: L.compararCenarios(ix, E.st, E.atual, nao, horarios, op) };
+  }
+  const { passa, repete, presas, atraso, atrasoDoisTurnos } = comparado.r;
+  const fim = n => {
+    if (n == null) return 'Não achei um caminho';
+    let s = E.atual;
+    for (let i = 0; i < n; i++) s = L.proximoSemestre(s);
+    return fmt(s);
+  };
+  const lado = (titulo, c) => `<section class="meta"><h3>${titulo}</h3>
+    <p>Matérias até o <b>${fim(c.fim)}</b></p>
+    <p class="suave">${plural(c.abrem, 'matéria', 'matérias')} para escolher no próximo semestre</p></section>`;
+  const efeito = atraso == null ? 'Não deu para estimar o atraso.'
+    : atraso ? `Repetir atrasa a formatura em ${plural(atraso, 'semestre', 'semestres')}.`
+      : 'Repetir não atrasa a formatura, se você encaixar as que faltam nos próximos semestres.';
+  const menor = plural(atrasoDoisTurnos, 'semestre', 'semestres');
+  const saida = atrasoDoisTurnos == null ? ''
+    : atrasoDoisTurnos ? ` Com turmas nos dois turnos, o atraso cai para ${menor}.`
+      : ' Com alguma turma no outro turno, dá para não atrasar.';
+  return `<div class="comparar" role="status"><div class="metas">
+      ${lado('Se passar em todas', passa)}${lado(`Se repetir ${esc(listar([...nao]))}`, repete)}</div>
+    <p><b>${efeito}</b>${saida}${presas.length ? ` Ficam travadas no próximo: ${esc(listar(presas))}.` : ''}</p>
+    <p class="suave dica">É uma estimativa, pelo caminho mais curto que achei
+      e pelos últimos horários publicados.</p></div>`;
+}
 let destino = 0, avisos = []; // destino: a materia em que o aluno quer chegar
 function blocoDestino(st, prox) {
   const travadas = cur.disciplinas.filter(d => L.situacao(ix, st, d.id) === 'travada');
@@ -351,7 +382,7 @@ function pintarPlano() {
       <ul class="lista">${cursando.map(d => {
         const presas = nao.has(d.id) ? [...L.descendentes(ix, d.id)].filter(i => !dep[i]).length : 0;
         return `<li><label><input type="checkbox" data-passei="${d.id}" ${nao.has(d.id) ? '' : 'checked'}><span><b>${esc(d.nome)}</b><small>${nao.has(d.id) ? `Vai repetir${presas ? `, segura ${plural(presas, 'matéria', 'matérias')} pela frente` : ''}` : 'Vou passar'}</small></span></label></li>`;
-      }).join('')}</ul></div>` : ''}
+      }).join('')}</ul>${blocoComparar(nao)}</div>` : ''}
     ${livres.length ? blocoMontar(prox, Object.keys(E.escolhas).length > 0) : ''}
     <div class="bloco"><h2>Você pode cursar no ${fmt(prox)}</h2>
       <p class="suave">${h ? 'Pelo horário publicado pela UEMG.' : 'O horário desse semestre ainda não está no site. A lista usa o semestre em que cada matéria costuma abrir.'} As que mais destravam vêm primeiro.</p>

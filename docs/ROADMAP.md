@@ -17,7 +17,7 @@ O projeto avança por etapas pequenas, uma por PR. As etapas não têm data: a o
 | Até a formatura | Escolher o prazo e ver um caminho semestre a semestre, com a menor carga encontrada |
 | Chegar em uma matéria | Escolher uma que está travada e ver o que cursar antes, em que semestre e o que pode esperar |
 | Imprimir | Levar o plano, os avisos e o caminho em uma folha ou PDF |
-| Dependência | Desmarcar as que não vai passar e ver o que trava e o que ainda dá para cursar |
+| Dependência | Desmarcar as que não vai passar e ver o que trava e o que ainda dá para cursar, e comparar a formatura se passar ou repetir |
 | Previsão | Ver o mínimo de semestres que faltam |
 | Horário | Ver 2026/2 com professor e sala, com aviso de choque |
 | Atividades | Registrar horas complementares e de extensão, com link do certificado e cálculo pelo PPC |
@@ -64,10 +64,10 @@ Pronta quando um aluno com 150 h, mas com uma exigência em aberto, vê que aind
 
 ### Etapa 3. Dependências sem prejuízo
 
-O site já mostra o que trava, sugere um semestre e um caminho até a formatura. Falta explicar e comparar.
+O site já mostra o que trava, sugere um semestre e um caminho até a formatura. Falta explicar cada sugestão.
 
 - [ ] `pequena` Explicar cada sugestão: "entra no lugar de Cálculo III, que ficou travada"
-- [ ] `média` Comparar dois cenários, "passei" e "não passei", com a previsão de formatura de cada um
+- [x] `média` Comparar dois cenários, "passei" e "não passei", com a previsão de formatura de cada um
 
 Pronta quando quem ficou com dependência em Cálculo II recebe um semestre montado, sem choque, e sabe quanto isso atrasa o curso.
 

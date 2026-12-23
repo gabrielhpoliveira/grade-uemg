@@ -194,3 +194,35 @@ test('relatorio: mostra o plano e nao quebra vazio', () => {
   const cheio = R.montarRelatorio({ ...base, creditos: 4, plano });
   assert.match(cheio, /<td>Cálculo I<\/td>/); assert.doesNotMatch(cheio, /undefined/);
 });
+
+// ---------- passar ou repetir ----------
+const cursa = (p, ids) => ({ ...ate(p), ...Object.fromEntries(ids.map(i => [i, 'cursando'])) });
+test('comparar: repetir a que abre a cadeia mais longa atrasa e trava a seguinte', () => {
+  const st = cursa(1, [8, 9, 10, 11, 12, 13, 14, 15]);
+  const r = L.compararCenarios(ix, st, '2026/2', new Set([9]), H, { turno: 'noturno' });
+  assert.ok(r.presas.includes(17)); // Calculo III espera Calculo II
+  assert.ok(r.atraso > 0); assert.equal(r.repete.fim, r.passa.fim + r.atraso);
+  assert.ok(r.repete.livres.includes(9) && !r.passa.livres.includes(9));
+});
+test('comparar: sem reprovar nada muda, e repetir a ultima ainda deixa semestre pela frente', () => {
+  const r = L.compararCenarios(ix, cursa(1, [8, 9]), '2026/2', new Set(), H);
+  assert.equal(r.atraso, 0); assert.deepEqual(r.presas, []);
+  const todas = { ...ate(10), 71: 'cursando' }, fim = L.compararCenarios(ix, todas, '2026/2', new Set([71]), H);
+  assert.equal(fim.passa.fim, 0); assert.ok(fim.atraso > 0);
+});
+test('comparar: Ingles so atrasa quem nao pode trocar de turno', () => {
+  const ids = cur.disciplinas.filter(d => d.periodo === 2).map(d => d.id);
+  const id = ids.find(i => /^Inglês/.test(ix.get(i).nome));
+  const com = turno => L.compararCenarios(ix, cursa(1, ids), '2026/2', new Set([id]), H, { turno });
+  assert.ok(com('noturno').atraso > 0); assert.equal(com('noturno').atrasoDoisTurnos, 0);
+  assert.equal(com(null).atrasoDoisTurnos, null);
+});
+test('comparar: repetir nunca parece mais rapido que passar', () => {
+  for (const p of [1, 3, 5, 7]) {
+    const ids = cur.disciplinas.filter(d => d.periodo === p + 1).map(d => d.id), st = cursa(p, ids);
+    for (const id of ids) {
+      const r = L.compararCenarios(ix, st, '2026/2', new Set([id]), H, { turno: 'noturno' });
+      assert.ok(r.atraso >= 0, `${id}: ${r.atraso}`);
+    }
+  }
+});
