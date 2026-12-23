@@ -27,7 +27,7 @@ As regras marcadas com **[confere]** são verificadas pelo GitHub em cada PR e b
 - **[confere]** UTF-8 sem BOM, fim de linha LF, espaços em vez de tabulação, nada sobrando no fim da linha e uma única quebra no fim do arquivo. O `.editorconfig` já ajusta o editor.
 - **[confere]** Nome em minúsculas, sem acento nem espaço. Palavras separadas por hífen (`outros-cursos.md`), menos em Python, que usa sublinhado (`conferir_ramos.py`).
 - **[confere]** Linha de código com até 120 letras. Arquivos antigos têm linhas maiores: o total de cada um não pode crescer. Se você criar uma linha longa neles, quebre uma.
-- **[confere]** Sem dependência nova, nem em Python nem em JavaScript. Se for mesmo necessária, os dois decidem antes.
+- **[confere]** Sem dependência nova, nem em Python nem em JavaScript. Se for mesmo necessária, mude esta regra antes, em um PR só para isso.
 - Nomes de variáveis, funções, campos e arquivos em português. Termo técnico sem tradução comum fica como é: `token`, `hash`, `link`.
 
 ## Nomes
@@ -129,4 +129,4 @@ A chave `grade-uemg-engcomp`, o link `#g=` e os números das matérias não muda
 
 ## Quando a regra atrapalhar
 
-Não contorne a verificação. Mude a regra em um PR só para isso, com este arquivo e `ferramentas/conferir_estilo.py` juntos e o ok dos dois.
+Não contorne a verificação. Mude a regra em um PR só para isso, com este arquivo e `ferramentas/conferir_estilo.py` juntos.

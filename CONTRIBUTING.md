@@ -2,9 +2,9 @@
 
 Site que ajuda alunos de Engenharia de Computação da UEMG a planejar o curso. O [README](README.md) explica o projeto e como rodar.
 
-Duas pessoas trabalham aqui, Gabriel (dono do repositório e da VPS) e Junior (Cleiton Júnior, `WindJunior` no GitHub, administrador do projeto). O que uma precisa saber do trabalho da outra passa pelo repositório.
+Duas pessoas trabalham aqui, Gabriel (dono da VPS) e Junior (Cleiton Júnior, `WindJunior` no GitHub). O que uma precisa saber do trabalho da outra passa pelo repositório.
 
-Como administrador, o Junior decide junto com o Gabriel: define tarefas, revisa e junta PRs. A lista "Precisa do ok da outra pessoa" vale para os dois, e a VPS continua só com o Gabriel.
+Os dois têm o mesmo poder de decisão: cada um define tarefas, muda regras, junta PRs e publica sem precisar do ok do outro. Só o acesso à VPS fica com o Gabriel, porque ela tem outros projetos.
 
 - `docs/equipe/TAREFAS.md`: o que falta fazer.
 - `docs/equipe/diario/`: um arquivo por sessão, com o que mudou, por quê e o próximo passo.
@@ -59,17 +59,19 @@ Reserva parada há mais de 3 dias: fale com a outra pessoa. Não apague nem cont
 3. Faça o commit, rode `git fetch --prune` e `git merge origin/desenvolvimento`. Se houver conflito, leia o diário de quem mudou antes de resolver. Na dúvida, pergunte.
 4. Rode `python ferramentas/conferir.py`. Só envie com "Pode enviar." e com os avisos de ramos lidos.
 5. Envie o ramo e abra um PR para `desenvolvimento`. As verificações rodam nele.
-6. Junte o PR só com as verificações verdes e o ok do dono do ramo. Depois apague o ramo.
+6. Junte o PR com as verificações verdes. Depois apague o ramo. Não junte o ramo da outra pessoa se o diário dele diz "em andamento" ou "pausado".
 
 Parou no meio? Faça commit, complete o diário com "Situação: pausado" e envie o ramo.
 
 ## Ao publicar
 
 1. Abra um PR de `desenvolvimento` para a `main`, com a lista do que o aluno vai notar. Pequeno e frequente é melhor que grande e raro.
-2. Junte com as verificações verdes e o ok dos dois. Não apague `desenvolvimento`, mesmo que o GitHub ofereça.
+2. Junte com as verificações verdes. Não apague `desenvolvimento`, mesmo que o GitHub ofereça.
 3. Confira se https://grade.gabrielhpo.duckdns.org/versao.txt mostra o commit novo da `main` e abra o site.
 
-## Precisa do ok da outra pessoa no PR
+## Mudanças que pedem mais cuidado
+
+Não precisam do ok da outra pessoa, mas conte no diário o que mudou e por quê.
 
 - `vps/`, `servidor/`, `.github/` e `ferramentas/publicar.sh`. Só o Gabriel instala o que está em `vps/` e `servidor/`.
 - Pré-requisitos, créditos e nomes em `curriculo.json` ou `gerar_curriculo.py`. Cite a página do PPC.
@@ -77,7 +79,7 @@ Parou no meio? Faça commit, complete o diário com "Situação: pausado" e envi
 
 ## Cuidados do projeto
 
-- HTML, CSS e JavaScript puro. Sem framework, build ou dependência nova sem os dois concordarem.
+- HTML, CSS e JavaScript puro. Sem framework, build ou dependência nova sem explicar o motivo no diário.
 - O servidor só aceita conteúdo do próprio site: script, fonte ou imagem de fora não carrega.
 - O progresso dos alunos fica no navegador (chave `grade-uemg-engcomp`), na conta de quem criou uma e nos links `#g=`. Não mude a chave, o formato do link nem os números (`id`) das matérias sem tratar os dados antigos: isso apagaria ou trocaria o progresso de quem já usa.
 - `curriculo.json` é gerado por `ferramentas/gerar_curriculo.py`: mude o script e gere de novo.

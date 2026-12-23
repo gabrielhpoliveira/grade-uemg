@@ -13,4 +13,4 @@
 - [ ] O diário está completo e `docs/equipe/TAREFAS.md` e `docs/ROADMAP.md` estão em dia
 - [ ] Os avisos da verificação `ramos` foram lidos e combinados com a outra pessoa
 - [ ] Quem já usa o site não perde progresso (chave do navegador, link `#g=` e números das matérias)
-- [ ] Se muda `vps/`, `servidor/`, `.github/`, pré-requisitos ou o guia: tem o ok da outra pessoa
+- [ ] Se muda `vps/`, `servidor/`, `.github/`, pré-requisitos ou o guia: o diário explica o motivo
