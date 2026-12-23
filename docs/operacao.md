@@ -33,6 +33,8 @@ Para ligar o envio:
 bash vps/configurar-email.sh
 ```
 
+No PowerShell do Windows, `bash` pode abrir outro programa. Use `& "C:\Program Files\Git\bin\bash.exe" vps/configurar-email.sh`.
+
 A senha de app fica só na VPS, em `/etc/grade-contas/email.env`, que só o administrador lê. Trocar a senha do Gmail cancela a senha de app: crie outra e rode o comando de novo.
 
 Se o e-mail não chegar, veja se houve falha no envio. O registro não mostra o endereço do aluno:
@@ -49,7 +51,7 @@ ssh promo-vps sudo -u gradecontas python3 /usr/local/lib/grade-uemg/contas.py li
 
 ### Cópia de segurança
 
-Todo dia, às 4h30, a VPS guarda uma cópia do banco em `/var/lib/grade-contas/copias` e mantém as 14 últimas. Quem apaga a conta some delas em até 14 dias. As cópias não têm sessões nem links de senha.
+Todo dia, à 1h30 de Brasília (4h30 em UTC), a VPS guarda uma cópia do banco em `/var/lib/grade-contas/copias` e mantém as 14 últimas. Quem apaga a conta some delas em até 14 dias. As cópias não têm sessões nem links de senha.
 
 Se a VPS se perder, essas cópias vão junto. Por isso, baixe uma para o seu computador toda semana:
 
