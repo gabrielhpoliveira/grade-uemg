@@ -8,18 +8,25 @@
   contas.py conferir ARQUIVO  diz se uma copia esta inteira e quantas contas tem
   contas.py restaurar ARQUIVO troca o banco pela copia (antes, guarda o atual)
 """
-import hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time, unicodedata
+import hashlib, hmac, json, os, re, secrets, smtplib, sqlite3, sys, threading, time, unicodedata
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from email.message import EmailMessage
+from email.utils import formataddr, formatdate, make_msgid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = os.environ.get("GRADE_SITE", "https://grade.gabrielhpo.duckdns.org")
 BANCO = os.environ.get("GRADE_BANCO", "/var/lib/grade-contas/contas.db")
 COPIAS = os.path.join(os.path.dirname(BANCO), "copias")
 PORTA = 8098
+# Conta do Gmail que envia os links. Sem ela, o resto do site funciona igual
+REMETENTE, SENHA_APP = os.environ.get("GRADE_EMAIL", ""), os.environ.get("GRADE_EMAIL_SENHA", "")
+MAX_EMAILS = 300  # por dia, abaixo do limite do Gmail
 MAX_CORPO, MAX_CONTAS = 200_000, 5000
 DIA = 86400
 SESSAO, RENOVA, CONVITE = 180 * DIA, 30 * DIA, 2 * DIA
+HORA = 3600
 EMAIL = re.compile(r"[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+")
 FRACAS = {"12345678", "123456789", "1234567890", "password", "senha123", "senha1234", "qwertyui", "uemg2026", "11111111", "00000000"}
 
@@ -138,6 +145,51 @@ class Freio:
 
 
 freio = Freio()
+
+
+# ---------- e-mail ----------
+# Um envio por vez e fora do pedido: o tempo da resposta nao revela se o e-mail tem conta
+correio = ThreadPoolExecutor(max_workers=1)
+
+
+def novo_link(db, conta, dura):
+    agora, token = int(time.time()), secrets.token_urlsafe(32)
+    db.execute("DELETE FROM convite WHERE vence<?", (agora,))
+    db.execute("INSERT INTO convite VALUES(?,?,?)", (resumo(token), conta, agora + dura))
+    return f"{SITE}/#senha={token}"
+
+
+def montar_email(para, link):
+    # Sem o nome da conta: quem cadastra o e-mail de outra pessoa escolheria o texto que ela recebe
+    m = EmailMessage()
+    m["From"], m["To"] = formataddr(("Grade UEMG", REMETENTE)), para
+    m["Subject"] = "Crie uma senha nova na Grade UEMG"
+    m["Date"], m["Message-ID"] = formatdate(), make_msgid(domain=REMETENTE.split("@")[-1])
+    m["Auto-Submitted"] = "auto-generated"
+    m.set_content(
+        "Olá!\n\nRecebemos um pedido para trocar a senha da sua conta na Grade UEMG.\n"
+        f"Para criar uma senha nova, abra este link:\n\n{link}\n\n"
+        "Ele vale uma vez, por 1 hora.\n\n"
+        "Se não foi você, ignore este e-mail. Sua senha continua a mesma.\n", cte="base64")
+    return m
+
+
+def entregar(m):
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as s:
+        s.login(REMETENTE, SENHA_APP)
+        s.send_message(m)
+
+
+def mandar_link(email):
+    try:
+        with closing(abrir()) as db:
+            x = db.execute("SELECT id FROM conta WHERE email=?", (email,)).fetchone()
+            if not x: return
+            freio.usar("emails", MAX_EMAILS, DIA)
+            link = novo_link(db, x["id"], HORA)
+        entregar(montar_email(email, link))
+    except Exception as e:  # ninguem espera a resposta: sem isto a falha sumiria
+        print("ERRO e-mail", type(e).__name__, getattr(e, "smtp_code", ""), file=sys.stderr, flush=True)
 
 
 # ---------- validacao ----------
@@ -262,6 +314,14 @@ def apagar(p, db, c):
     return {}
 
 
+def esqueci(p, db, c):
+    email = ler_email(c)
+    if not REMETENTE: raise Erro(503, "O envio de e-mail está desligado. Peça um link a quem cuida do site.")
+    freio.usar(("esqueci", p.ip()), 60, HORA); freio.usar(("esqueci", email), 3, HORA)
+    correio.submit(mandar_link, email)
+    return {}  # a mesma resposta com ou sem conta
+
+
 def senha_pelo_link(p, db, c):
     freio.usar(("link", p.ip()), 60, 900)
     h, ruim = resumo(ler_texto(c, "token")), Erro(403, "Este link já foi usado ou venceu. Peça outro.")
@@ -276,6 +336,7 @@ def senha_pelo_link(p, db, c):
 
 
 ROTAS = {("GET", "eu"): eu, ("PUT", "dados"): guardar, ("POST", "criar"): criar, ("POST", "entrar"): entrar, ("POST", "sair"): sair,
+         ("POST", "esqueci"): esqueci,
          ("POST", "senha"): trocar_senha, ("POST", "senha-link"): senha_pelo_link, ("POST", "apagar"): apagar}
 
 
@@ -344,10 +405,9 @@ def main(a):
         with closing(abrir()) as db:
             x = db.execute("SELECT id, nome FROM conta WHERE email=?", (a[1].strip().lower(),)).fetchone()
             if not x: sys.exit("Não há conta com esse e-mail.")
-            t = secrets.token_urlsafe(32)
             db.execute("DELETE FROM convite WHERE conta=?", (x["id"],))
-            db.execute("INSERT INTO convite VALUES(?,?,?)", (resumo(t), x["id"], int(time.time()) + CONVITE))
-        print(f"Conta de {x['nome']}. Vale uma vez, por 48 horas:\n{SITE}/#senha={t}")
+            link = novo_link(db, x["id"], CONVITE)
+        print(f"Conta de {x['nome']}. Vale uma vez, por 48 horas:\n{link}")
     else: sys.exit(__doc__)
 
 
