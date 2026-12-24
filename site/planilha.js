@@ -1,9 +1,9 @@
-// Planilha do progresso (.xlsx), feita e lida sem biblioteca. Um .xlsx e um zip com arquivos XML dentro.
+// Planilha do progresso (.xlsx), feita e lida sem biblioteca. Um .xlsx e um ZIP com arquivos XML dentro.
 // Nada aqui mexe na pagina, para os testes usarem as mesmas funcoes.
 import { CURSANDO, FEITA, contarHoras, situacao } from './logica.js';
+import { criarZip, lerZip } from './zip.js';
 
 export const TIPO_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const MAX_ABERTO = 20e6; // um zip pequeno pode esconder um arquivo gigante
 const DIA = 86400000, EXCEL_1970 = 25569; // o Excel guarda data como dias contados desde 1900
 const NOME_SITUACAO = { [FEITA]: 'Feita', [CURSANDO]: 'Cursando' };
 const LER_SITUACAO = {
@@ -13,66 +13,6 @@ const LER_SITUACAO = {
 
 const normal = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
   .replace(/\s+/g, ' ');
-
-// ---------- zip ----------
-const CRC = Array.from({ length: 256 }, (_, n) => {
-  for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
-  return n;
-});
-const crc = b => (b.reduce((c, x) => CRC[(c ^ x) & 255] ^ (c >>> 8), -1) ^ -1) >>> 0;
-const numeros = l => l.flatMap(([n, bytes]) => Array.from({ length: bytes }, (_, i) => (n >>> (8 * i)) & 255));
-
-// arquivos: { nome: texto }. Guarda sem comprimir: a planilha tem poucos KB
-export function zipar(arquivos) {
-  const utf8 = new TextEncoder(), corpo = [], indice = [], conta = l => l.reduce((a, x) => a + x.length, 0);
-  for (const [nome, texto] of Object.entries(arquivos)) {
-    const n = utf8.encode(nome), b = utf8.encode(texto), inicio = conta(corpo);
-    const comum = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [crc(b), 4], [b.length, 4], [b.length, 4],
-      [n.length, 2], [0, 2]];
-    corpo.push(numeros([[0x04034b50, 4], ...comum]), n, b);
-    indice.push(numeros([[0x02014b50, 4], [20, 2], ...comum, [0, 2], [0, 2], [0, 2], [0, 4], [inicio, 4]]), n);
-  }
-  const total = Object.keys(arquivos).length;
-  const fim = numeros([[0x06054b50, 4], [0, 4], [total, 2], [total, 2], [conta(indice), 4], [conta(corpo), 4], [0, 2]]);
-  const partes = [...corpo, ...indice, fim], saida = new Uint8Array(conta(partes));
-  let p = 0;
-  for (const x of partes) { saida.set(x, p); p += x.length; }
-  return saida;
-}
-
-async function inflar(b) {
-  const leitor = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-  const partes = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await leitor.read();
-    if (done) return new Uint8Array(await new Blob(partes).arrayBuffer());
-    total += value.length;
-    if (total > MAX_ABERTO) { await leitor.cancel(); throw new Error('Arquivo grande demais'); }
-    partes.push(value);
-  }
-}
-// Devolve uma funcao que le um arquivo de dentro do zip, ou '' se ele nao existir
-function abrirZip(b) {
-  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), utf8 = new TextDecoder(), onde = new Map();
-  let fim = b.length - 22;
-  while (fim >= 0 && v.getUint32(fim, true) !== 0x06054b50) fim--;
-  if (fim < 0) throw new Error('Nao e um zip');
-  let p = v.getUint32(fim + 16, true);
-  for (let n = v.getUint16(fim + 10, true); n > 0; n--) {
-    const tamanhoNome = v.getUint16(p + 28, true), nome = utf8.decode(b.subarray(p + 46, p + 46 + tamanhoNome));
-    const metodo = v.getUint16(p + 10, true), tam = v.getUint32(p + 20, true);
-    onde.set(nome, { metodo, tam, pos: v.getUint32(p + 42, true) });
-    p += 46 + tamanhoNome + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
-  }
-  return async nome => {
-    const a = onde.get(nome);
-    if (!a) return '';
-    const inicio = a.pos + 30 + v.getUint16(a.pos + 26, true) + v.getUint16(a.pos + 28, true);
-    const dados = b.subarray(inicio, inicio + a.tam);
-    return utf8.decode(a.metodo ? await inflar(dados) : dados);
-  };
-}
 
 // ---------- escrever ----------
 // O XML 1.0 proibe estes caracteres, e o Excel recusaria o arquivo inteiro
@@ -109,7 +49,7 @@ function montarXlsx(folhas) {
   const nomes = Object.keys(folhas), n = nomes.length, cada = f => nomes.map((x, i) => f(x, i + 1)).join('');
   const parte = (onde, tipo) =>
     `<Override PartName="${onde}" ContentType="${TIPOS}officedocument.spreadsheetml.${tipo}+xml"/>`;
-  return zipar({
+  return criarZip(Object.entries({
     '[Content_Types].xml': `${CAB}<Types xmlns="${PACOTE}/content-types">
 <Default Extension="rels" ContentType="${TIPOS}package.relationships+xml"/><Default Extension="xml"
  ContentType="application/xml"/>${parte('/xl/workbook.xml', 'sheet.main')}${parte('/xl/styles.xml', 'styles')}
@@ -128,12 +68,12 @@ ${cada((_, i) => parte(`/xl/worksheets/sheet${i}.xml`, 'worksheet'))}</Types>`,
 <cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/>
 <xf xfId="0" numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`,
     ...Object.fromEntries(nomes.map((x, i) => [`xl/worksheets/sheet${i + 1}.xml`, folha(folhas[x])])),
-  });
+  }));
 }
 
 const nomeDoTipo = (tab, t) => `${tab.grupos.find(g => g.id === t.grupo).nome}: ${t.nome}`;
 
-// progresso: { st, atividades }. Devolve os bytes do .xlsx
+// progresso: { st, atividades }. Devolve uma promessa com o Blob do .xlsx
 export function criarPlanilha(cur, ix, tab, { st, atividades }, data) {
   const ds = cur.disciplinas, tipos = new Map(tab.tipos.map(t => [t.id, t])), horas = contarHoras(tab, atividades);
   const nome = id => ix.get(id).nome, agora = { liberada: 'Pode cursar', travada: 'Travada' };
@@ -199,8 +139,10 @@ function linhasDa(folhaXml, comuns) {
     return { n: +atributo(at, 'r') || n + 1, valores };
   });
 }
-async function lerFolhas(bytes) {
-  const le = abrirZip(bytes), livro = await le('xl/workbook.xml');
+async function lerFolhas(arquivo) {
+  const itens = await lerZip(new Blob([arquivo])), utf8 = new TextDecoder();
+  const le = async nome => itens.has(nome) ? utf8.decode(await itens.get(nome)()) : '';
+  const livro = await le('xl/workbook.xml');
   const destinos = new Map(cada(await le('xl/_rels/workbook.xml.rels'), 'Relationship')
     .map(([a]) => [atributo(a, 'Id'), atributo(a, 'Target')]));
   const comuns = cada(await le('xl/sharedStrings.xml'), 'si').map(([, s]) => textoDe(s)), saida = [];
@@ -234,8 +176,8 @@ function lerData(s) {
 
 // Devolve { materias: Map de id para situacao ('' e a fazer), atividades: [...] ou null, avisos: [texto] }.
 // null quando nao ha nenhuma das duas tabelas. As atividades ainda passam pela limpeza de quem chamou
-export async function lerPlanilha(bytes, ix, tab) {
-  const folhas = await lerFolhas(bytes), avisos = [], materias = new Map();
+export async function lerPlanilha(arquivo, ix, tab) {
+  const folhas = await lerFolhas(arquivo), avisos = [], materias = new Map();
   const linhasM = tabela(folhas, ['situacao', 'codigo', 'materia'], ([s, c, m]) => s >= 0 && (c >= 0 || m >= 0));
   const linhasA = tabela(folhas, ['atividade', 'tipo', 'horas', 'data', 'link'], p => Math.min(...p.slice(0, 3)) >= 0);
   if (!linhasM && !linhasA) return null;
@@ -256,4 +198,22 @@ export async function lerPlanilha(bytes, ix, tab) {
     return { linha: n, nome, tipo: tipos.get(normal(tipo)), horas: +horas.replace(',', '.'), data: dia, link };
   });
   return { materias, atividades, avisos };
+}
+
+// O que so existe no site: a planilha nao tem coluna para isto, e abrir uma nao pode apagar
+const SO_NO_SITE = ['fora', 'situacao', 'validadas', 'tambem', 'arquivos'];
+export const temAnotacao = a => SO_NO_SITE.some(k => a[k] != null);
+// Devolve as atividades da planilha com o id e os campos do site. Junta primeiro as iguais em nome, tipo e data,
+// e depois pelo nome: assim duas com o mesmo nome nao trocam de certificado
+export function juntarAtividades(daPlanilha, doSite) {
+  const livres = new Set(doSite), par = new Map();
+  const iguais = [(a, b) => a.tipo === b.tipo && a.data === b.data, () => true];
+  for (const igual of iguais) for (const a of daPlanilha.filter(x => !par.has(x))) {
+    const b = [...livres].find(x => normal(x.nome) === normal(a.nome) && igual(a, x));
+    if (b) { par.set(a, b); livres.delete(b); }
+  }
+  return daPlanilha.map(a => {
+    const b = par.get(a);
+    return b ? { ...a, id: b.id, ...Object.fromEntries(SO_NO_SITE.map(k => [k, b[k]])) } : a;
+  });
 }

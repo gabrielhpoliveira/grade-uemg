@@ -11,14 +11,11 @@ O que está em andamento aparece nos ramos `gabriel/...` e `junior/...`. A visã
 
 ## Próximas
 
-- `pequena` Passar a aba Atividades de `site/app.js` para `site/atividades.js`, sem mudar nada na tela. Libera os dois para trabalharem ao mesmo tempo.
-- `pequena` Mostrar o caminho da conta em cada atividade: horas feitas, percentual, limite e quanto vale.
-- `pequena` Avisar o que falta nas horas: modalidade vazia, atividade sem certificado e limite atingido.
 - `pequena` `ferramentas/conferir.py` e `.github/`: `node --check` não vê erro de sintaxe em arquivo com `import`. O teste em `testes.mjs` já cobre; trocar ou tirar a etapa.
 - `pequena` Montar para mim: filtro "não posso neste horário", por dia e período.
-- `média` Anexar certificados (PDF e foto) guardados só no aparelho do aluno, com cópia para baixar. Nada vai para a VPS.
+- `média` `site/atividades.js`: preencher as fichas oficiais dos apêndices D e G do PPC. Falta o modelo delas.
 - `média` Importar o horário de 2027/1 quando a UEMG publicar os PDFs. Conferir com o PDF, célula por célula. O montador passa a conferir choque sozinho.
 
 ## Perguntar à coordenação
 
-As perguntas sobre horas estão em [horas e certificados](ideias/horas-e-certificados.md), e as de faltas e notas em [organização do estudante](ideias/organizacao-do-estudante.md). A principal: são duas ou três modalidades obrigatórias?
+As perguntas sobre horas estão em [horas e certificados](ideias/horas-e-certificados.md), e as de faltas e notas em [organização do estudante](ideias/organizacao-do-estudante.md). As principais: são duas ou três modalidades obrigatórias, e quem entrou antes de 2020 precisa das 405 h de extensão?

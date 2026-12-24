@@ -5,6 +5,10 @@ import * as L from '../site/logica.js';
 import * as O from '../site/offline.js';
 import * as R from '../site/relatorio.js';
 import * as P from '../site/planilha.js';
+import * as A from '../site/arquivos.js';
+import * as T from '../site/atividades.js';
+import { crc32, criarZip, lerZip } from '../site/zip.js';
+import { deflateRawSync } from 'node:zlib';
 const le = f => JSON.parse(fs.readFileSync(new URL('../site/dados/' + f, import.meta.url)));
 const cur = le('curriculo.json'), h = le('horario-2026-2.json'), ix = L.indexar(cur);
 const ate = p => Object.fromEntries(cur.disciplinas.filter(d => d.periodo <= p).map(d => [d.id, 'feita']));
@@ -46,6 +50,117 @@ test('horas: cada modalidade vale no maximo 90 h', () => {
 test('tabela de atividades consistente', () => {
   assert.equal(new Set(tab.tipos.map(t => t.id)).size, tab.tipos.length);
   tab.tipos.forEach(t => assert.ok(tab.grupos.some(g => g.id === t.grupo) && t.pct > 0 && t.pct <= 100, t.id));
+});
+const PRECISA = { ac: 150, ext: 405 }, feito = (...l) => l.map((a, i) => ({ id: `a${i}`, nome: 'x', ...a }));
+test('horas: a tela sabe por que cortou', () => {
+  const as = feito({ tipo: 'e8', horas: 200 }, { tipo: 'e8', horas: 50 }, { tipo: 'e3', horas: 10 });
+  const r = L.contarHoras(tab, as);
+  assert.deepEqual(r.vale, { a0: 20, a1: 0, a2: 10 });
+  const t = tab.tipos.find(x => x.id === 'e8'), g = tab.grupos.find(x => x.id === 'ext');
+  assert.equal(T.explicarConta(t, g, { horas: 200 }, 20, r.passos.a0),
+    '20% de 200 h = 40 h, mas o limite desse tipo é 20 h.');
+  assert.match(T.explicarConta(t, g, { horas: 50 }, 0, r.passos.a1), /já chegou ao limite de 20 h/);
+  assert.equal(r.passos.a2.limite, null);
+});
+test('horas: o que a coordenacao aceitou substitui a estimativa, e a recusada nao conta', () => {
+  const r = L.contarHoras(tab, feito({ tipo: 'e8', horas: 100 },
+    { tipo: 'e8', horas: 100, situacao: 'validada', validadas: 15 }, { tipo: 'n1', horas: 50, situacao: 'recusada' }));
+  assert.deepEqual(r.vale, { a0: 5, a1: 15, a2: 0 }); assert.equal(r.validadas.ac, 15);
+  assert.equal(L.contarHoras(tab, feito({ tipo: 'n5', horas: 40, situacao: 'validada' })).validadas.ac, 32);
+});
+test('horas: a mesma atividade pode contar tambem na extensao do curso', () => {
+  const r = L.contarHoras(tab, feito({ tipo: 'e1', horas: 100, tambem: 'x1' }));
+  assert.equal(r.ac, 10); assert.equal(r.ext, 100);
+  const as = feito({ tipo: 'x1', horas: 100, tambem: 'e1', fora: true });
+  assert.equal(L.contarHoras(tab, as).ac, 10); assert.equal(L.pendenciasHoras(tab, as, PRECISA).fora, 10);
+});
+test('horas: 150 h sem pesquisa e sem horas fora ainda tem pendencia', () => {
+  const as = feito({ tipo: 'e3', horas: 40, fora: false, link: 'x' }, { tipo: 'e5', horas: 100, fora: false },
+    { tipo: 'n1', horas: 100, fora: false, data: '2015-05-01' }, { tipo: 'n2', horas: 100 });
+  const p = L.pendenciasHoras(tab, as, PRECISA, '2024/1');
+  assert.deepEqual(p.vazias, ['pes']); assert.equal(p.faltaFora, 30); assert.deepEqual(p.antes, ['a2']);
+  assert.deepEqual(p.semComprovante, ['a1', 'a2', 'a3']); assert.deepEqual(p.semLugar, ['a3']);
+  assert.equal(p.ac, 10); assert.equal(p.extensaoDispensada, false);
+  assert.ok(L.pendenciasHoras(tab, [], PRECISA, '2019/2').extensaoDispensada);
+});
+test('horas: procurar o tipo por palavra do dia a dia, sem acento e no plural', () => {
+  const acha = s => L.procurarTipos(tab, s).map(t => t.id);
+  assert.deepEqual(acha('hackathon'), ['n3']); assert.ok(acha('estagio').includes('n1'));
+  assert.ok(acha('Palestras').includes('e6')); assert.ok(acha('curso online').includes('n5'));
+  assert.equal(acha('').length, tab.tipos.length); assert.deepEqual(acha('xyz'), []);
+  assert.deepEqual(acha('estagio não obrigatório'), ['n1']); assert.ok(!acha('curso').includes('x8'));
+});
+test('horas: sugere so tipo que ainda tem espaco', () => {
+  const l = L.tiposComEspaco(tab, conta([['n1', 100], ['n2', 100], ['x1', 100]]), 'ac');
+  assert.ok(!l.some(x => x.t.id === 'n1')); assert.equal(l.find(x => x.t.id === 'n3').livre, 10);
+  assert.ok(l.every(x => x.g.conta === 'ac'));
+});
+test('plano sugerido nao empurra a formatura de quem repete Calculo II', () => {
+  const st = {}, H26 = { '2026/2': h }, op = { turno: 'noturno', teto: 32 };
+  for (const d of cur.disciplinas) if (d.periodo <= 3 && ![9, 17, 22].includes(d.id)) st[d.id] = 'feita';
+  for (const i of [24, 25, 26, 28, 29, 30, 31]) st[i] = 'feita';
+  const min = L.formaturaMaisCedo(ix, st, '2026/2', H26, op);
+  const antes = L.sugerir(ix, st, '2027/1', null, { ...op, objetivo: 'regular' });
+  assert.ok(L.fimComPlano(ix, st, '2026/2', [...antes.plano.keys()], H26, op) > min);
+  for (const objetivo of ['regular', 'maximo', 'leve', 'equilibrado']) {
+    const r = L.sugerirNoPrazo(ix, st, '2026/2', H26, { ...op, objetivo });
+    assert.equal(L.fimComPlano(ix, st, '2026/2', [...r.plano.keys()], H26, op), min, objetivo);
+  }
+});
+test('hora do fim da aula e aulas seguidas', () => {
+  assert.equal(L.fimDaAula('18:30'), '19:20'); assert.equal(L.fimDaAula('22:05'), '22:55');
+  assert.ok(L.emSeguida('19:20', '20:25')); assert.ok(!L.emSeguida('11:25', '18:30'));
+});
+test('choque: sugere so a troca que nao cria outro', () => {
+  const de = (i, tu) => h.turmas.find(t => t.disciplina === i && t.turno === tu);
+  const minhas = [[8, de(8, 'noturno')], [30, de(30, 'noturno')]], r = L.trocaQueResolve(ix, minhas, h, [8, 30]);
+  if (r) assert.equal(L.conflitos(minhas.map(([i, t]) => [i, i === r.id ? r.turma : t])).length, 0);
+  assert.equal(L.trocaQueResolve(ix, minhas, { turmas: [] }, [8, 30]), null);
+});
+test('arquivos: procura tambem pelo nome da materia', () => {
+  const l = [{ titulo: 'lista', nome: 'a.pdf', nota: '', materia: 26, data: '' }], nomeDe = i => ix.get(i)?.nome || '';
+  assert.equal(A.filtrar(l, { busca: 'física iii' }, nomeDe).length, 1);
+  assert.equal(A.filtrar(l, { busca: 'química' }, nomeDe).length, 0);
+  for (const busca of ['fisica 3', 'trabalho', 'FÍSICA']) {
+    assert.equal(A.filtrar([{ ...l[0], classe: 'trabalho' }], { busca }, nomeDe).length, 1, busca);
+  }
+  assert.equal(A.filtrar([{ ...l[0], nome: 'x2026.pdf', materia: 0 }], { busca: '2' }, nomeDe).length, 0);
+});
+test('arquivos: procura pela sigla e acha os que estao sem materia', () => {
+  const poo = cur.disciplinas.find(d => d.nome === 'Programação Orientada a Objetos I');
+  const l = [{ titulo: 'arvore', nome: 'a.c', nota: '', materia: poo.id, data: '' },
+    { titulo: 'b', nome: 'b', materia: 0 }];
+  const nomes = i => i ? A.nomesDe(ix.get(i)).join(' ') : '';
+  assert.deepEqual(A.filtrar(l, { busca: 'poo' }, nomes).map(a => a.titulo), ['arvore']);
+  assert.deepEqual(A.filtrar(l, { materia: -1 }, nomes).map(a => a.titulo), ['b']);
+});
+test('turno: o espaco da semana sai do horario publicado', () => {
+  const { semana, sabado } = L.espacoDoTurno({ '2026/2': h }, 'noturno');
+  assert.equal(semana, 25); assert.equal(sabado, 6);
+  assert.deepEqual(L.espacoDoTurno({}, 'noturno'), { semana: 0, sabado: 0 });
+});
+test('arquivos: sugere a materia pelo nome do arquivo', () => {
+  const acha = n => ix.get(A.adivinharMateria(n, cur.disciplinas))?.nome;
+  assert.equal(acha('P1_fisica3_2026.pdf'), 'Física III'); assert.equal(acha('prova calculo 2.pdf'), 'Cálculo II');
+  assert.equal(acha('Lista 1 Fisica III.pdf'), 'Física III'); assert.equal(acha('foto.jpg'), undefined);
+  assert.equal(acha('trab POO 1.pdf'), 'Programação Orientada a Objetos I');
+  assert.equal(acha('EDO lista.pdf'), 'Equações Diferenciais');
+  assert.equal(acha('slides sistemas digitais.pdf'), undefined);
+  const sd2 = cur.disciplinas.find(d => d.nome === 'Sistemas Digitais II').id;
+  assert.equal(A.adivinharMateria('slides sistemas digitais.pdf', cur.disciplinas, new Set([sd2])), sd2);
+  assert.equal(A.adivinharMateria('resumo SD2.pdf', cur.disciplinas, new Set([sd2])), sd2);
+  assert.equal(A.adivinharClasse('P2 Cálculo 3.pdf'), 'prova');
+  assert.equal(A.adivinharClasse('trab POO.pdf'), 'trabalho');
+  assert.equal(A.adivinharClasse('declaração de matrícula.pdf'), 'documento');
+});
+test('atividade: dado antigo continua igual e campo estranho sai', () => {
+  const tipoDe = new Map(tab.tipos.map(t => [t.id, t])), limpa = a => T.limparAtividade(a, tipoDe, () => 'novo');
+  const antiga = { id: 'abc', tipo: 'e8', nome: 'EJ', horas: 20, data: '2025-01-01', link: 'https://a.com/' };
+  assert.deepEqual(limpa(antiga), antiga);
+  assert.deepEqual(limpa({ ...antiga, fora: 'sim', situacao: 'toString', tambem: 'n1', arquivos: ['<b>'] }), antiga);
+  assert.equal(limpa({ ...antiga, situacao: 'validada', validadas: '' }).validadas, undefined);
+  assert.equal(limpa({ ...antiga, situacao: 'validada', validadas: 0 }).validadas, 0);
+  assert.equal(limpa({ ...antiga, nome: ' ' }), null);
 });
 test('link: so endereco da web', () => {
   assert.equal(L.linkSeguro('drive.google.com/x'), 'https://drive.google.com/x'); assert.equal(L.linkSeguro('http://a.com'), 'http://a.com/');
@@ -186,6 +301,7 @@ test('nao pode esperar: so a cadeia que define o fim do curso', () => {
   assert.ok(r.includes(2)); // Calculo I abre a cadeia mais longa
   assert.ok(r.length < 10);
   assert.deepEqual(L.naoPodemEsperar(ix, ate(10), '2026/2'), []);
+  assert.deepEqual(L.naoPodemEsperar(ix, {}, '2026/2', {}, 32, 14), []); // sobra tempo na previsao
 });
 test('relatorio: mostra o plano e nao quebra vazio', () => {
   const base = { curso: 'X', data: '22/12/2026', turno: 'noite', resumo: ['a'], cursando: [], semestre: '1º', plano: [],
@@ -237,16 +353,16 @@ const progresso = {
 };
 const baixada = p => P.criarPlanilha(cur, ix, tab, p, '22/12/2026');
 test('planilha: o que foi baixado volta igual', async () => {
-  const r = await P.lerPlanilha(baixada(progresso), ix, tab);
+  const r = await P.lerPlanilha(await baixada(progresso), ix, tab);
   assert.deepEqual(r.avisos, []); assert.equal(r.materias.size, cur.disciplinas.length);
   assert.deepEqual(Object.fromEntries([...r.materias].filter(([, s]) => s)), { 1: 'feita', 2: 'cursando' });
   const { id: _, ...a } = progresso.atividades[0];
   assert.deepEqual(r.atividades, [{ linha: 2, ...a }]);
-  assert.deepEqual((await P.lerPlanilha(baixada({ st: {}, atividades: [] }), ix, tab)).atividades, []);
+  assert.deepEqual((await P.lerPlanilha(await baixada({ st: {}, atividades: [] }), ix, tab)).atividades, []);
 });
 test('planilha: todo tipo de atividade tem um nome so dele', async () => {
   const atividades = tab.tipos.map(t => ({ id: t.id, tipo: t.id, nome: 'x', horas: 1, data: '', link: '' }));
-  const r = await P.lerPlanilha(baixada({ st: {}, atividades }), ix, tab);
+  const r = await P.lerPlanilha(await baixada({ st: {}, atividades }), ix, tab);
   assert.deepEqual(r.atividades.map(a => a.tipo), tab.tipos.map(t => t.id));
 });
 // Uma planilha como os programas salvam: textos em outro arquivo e colunas em outra ordem
@@ -254,7 +370,7 @@ const comoExcel = linhas => {
   const textos = [...new Set(linhas.flat().filter(v => typeof v === 'string'))];
   const cel = (v, i, n) => v === null ? '' : `<c r="${'ABCDEF'[i]}${n}"${typeof v === 'string'
     ? ` t="s"><v>${textos.indexOf(v)}` : `><v>${v}`}</v></c>`;
-  return P.zipar({
+  return criarZip(Object.entries({
     'xl/workbook.xml': '<workbook><sheets><sheet r:id="rId7" sheetId="1" name="Minha"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Target="/xl/worksheets/a.xml" Id="rId7"/>'
       + '</Relationships>',
@@ -262,16 +378,16 @@ const comoExcel = linhas => {
       `<si><r><t>${t.slice(0, 2)}</t></r><r><t>${t.slice(2)}</t></r></si>`).join('')}</sst>`,
     'xl/worksheets/a.xml': `<worksheet><sheetData>${linhas.map((l, n) => `<row r="${n + 1}">${l
       .map((v, i) => cel(v, i, n + 1)).join('')}</row>`).join('')}</sheetData></worksheet>`,
-  });
+  }));
 };
 test('planilha: aceita outra ordem de colunas e so o nome da materia', async () => {
   const linhas = [['Situação', 'Matéria'], ['FEITA', 'calculo i'], [null, 'Química']];
-  const r = await P.lerPlanilha(comoExcel(linhas), ix, tab);
+  const r = await P.lerPlanilha(await comoExcel(linhas), ix, tab);
   assert.equal(r.materias.get(2), 'feita'); assert.equal(r.materias.size, 2);
   assert.equal(r.atividades, null); assert.deepEqual(r.avisos, []);
 });
 test('planilha: linha errada avisa e nao entra', async () => {
-  const r = await P.lerPlanilha(comoExcel([['Código', 'Matéria', 'Situação'], [1, 'Cálculo I', 'Feita'],
+  const r = await P.lerPlanilha(await comoExcel([['Código', 'Matéria', 'Situação'], [1, 'Cálculo I', 'Feita'],
     [2, 'Cálculo I', 'talvez'], [999, 'Culinária', 'Feita'], [9, 'Cálculo II', 'Cursando']]), ix, tab);
   assert.deepEqual([...r.materias], [[9, 'cursando']]); assert.equal(r.avisos.length, 3);
   assert.match(r.avisos[0], /linha 2/);
@@ -279,11 +395,11 @@ test('planilha: linha errada avisa e nao entra', async () => {
 test('planilha: data em texto, em numero e invalida', async () => {
   const tipo = 'Ensino: Monitoria', l = d => ['x', tipo, 2, d];
   const linhas = [['Atividade', 'Tipo', 'Horas', 'Data'], l('5/3/2026'), l(46112), l('31/02/2026')];
-  const r = await P.lerPlanilha(comoExcel(linhas), ix, tab);
+  const r = await P.lerPlanilha(await comoExcel(linhas), ix, tab);
   assert.deepEqual(r.atividades.map(a => a.data), ['2026-03-05', '2026-03-31', '']); assert.equal(r.avisos.length, 1);
 });
 test('planilha: arquivo que nao serve nao vira progresso', async () => {
-  assert.equal(await P.lerPlanilha(comoExcel([['a', 'b'], ['c', 'd']]), ix, tab), null);
+  assert.equal(await P.lerPlanilha(await comoExcel([['a', 'b'], ['c', 'd']]), ix, tab), null);
   await assert.rejects(P.lerPlanilha(new TextEncoder().encode('oi'), ix, tab));
   await assert.rejects(P.lerPlanilha(new Uint8Array(0), ix, tab));
 });
@@ -294,4 +410,75 @@ test('relatorio do que falta: mostra as tabelas e nao quebra vazio', () => {
   assert.match(vazio, /Nenhuma\./); assert.doesNotMatch(vazio, /undefined|Atividades registradas/);
   const materias = [['2º', 'Cálculo II', 4, 'Falta Cálculo I']];
   assert.match(R.montarFalta({ ...base, materias }), /<td>Cálculo II<\/td>/);
+});
+
+test('planilha: abrir nao apaga o que so existe no site', async () => {
+  const tipoDe = new Map(tab.tipos.map(t => [t.id, t])), limpa = a => T.limparAtividade(a, tipoDe, () => 'novo');
+  const base = { tipo: 'e6', nome: 'Curso', horas: 10, data: '2026-03-31', link: '' };
+  const doSite = [{ ...base, id: 'a', fora: true, situacao: 'validada', validadas: 0, arquivos: ['arquivo-a'] },
+    { ...base, id: 'b', data: '2026-05-01', fora: false, arquivos: ['arquivo-b'] }].map(limpa);
+  const r = await P.lerPlanilha(await baixada({ st: {}, atividades: doSite }), ix, tab);
+  assert.deepEqual(P.juntarAtividades(r.atividades, doSite).map(limpa), doSite);
+  // Fora de ordem, com horas mudadas e uma nova: cada uma continua com o seu certificado
+  const nova = { ...base, nome: 'Outra' }, mudadas = [nova, { ...r.atividades[1], horas: 20 }, r.atividades[0]];
+  const junto = P.juntarAtividades(mudadas, doSite).map(limpa);
+  assert.deepEqual(junto.map(a => [a.id, a.horas, a.arquivos?.[0]]),
+    [['novo', 10, undefined], ['b', 20, 'arquivo-b'], ['a', 10, 'arquivo-a']]);
+  // Mudar a data nao perde o certificado: vale o nome
+  assert.equal(P.juntarAtividades([{ ...base, data: '' }], doSite)[0].id, 'a');
+  assert.ok(P.temAnotacao(doSite[1])); assert.ok(!P.temAnotacao(limpa(nova)));
+});
+
+// ---------- arquivos no aparelho ----------
+const arq = (id, mais) => ({
+  ...A.limparArquivo({ id: `arquivo-${id}`, nome: `${id}.pdf`, ...mais }), blob: new Blob([id]),
+});
+const TRES = [
+  arq('a', { titulo: 'Semana da Computação', classe: 'certificado', data: '2026-05-10' }),
+  arq('b', { titulo: 'Prova de Cálculo', classe: 'prova', data: '2026-09-01', materia: 9 }),
+  arq('c', { titulo: 'Sem data' }),
+];
+const ids = f => A.filtrar(TRES, f).map(a => a.id.slice(-1)).join('');
+test('arquivos: filtra por texto sem acento, classificacao, materia e datas', () => {
+  assert.equal(ids({}), 'bac'); assert.equal(ids({ busca: 'computacao SEMANA' }), 'a');
+  assert.equal(ids({ classe: 'prova' }), 'b');
+  assert.equal(ids({ materia: 9 }), 'b'); assert.equal(ids({ de: '2026-05-10', ate: '2026-05-10' }), 'a');
+  assert.equal(ids({ ate: '2026-12-31' }), 'ba'); assert.equal(ids({ ordem: 'antigos' }), 'abc');
+});
+test('arquivos: o que veio de fora e limpo, e so PDF e imagem abrem', () => {
+  const a = A.limparArquivo({ id: 'arquivo-x', nome: 'x.pdf', classe: 'constructor', materia: '1', data: 'ontem' });
+  const certo = { id: 'arquivo-x', nome: 'x.pdf', titulo: 'x.pdf', classe: 'outro', materia: 0, data: '', nota: '' };
+  assert.deepEqual(a, certo);
+  assert.equal(A.limparArquivo({ id: '"><b>aaaa', nome: 'x' }), null); assert.equal(A.limparArquivo(null), null);
+  for (const n of ['x.html', 'x.svg', 'x.pdf.html', 'x']) assert.equal(A.tipoSeguro(n), 'application/octet-stream', n);
+  assert.equal(A.tipoSeguro('X.PDF'), 'application/pdf');
+  assert.equal(A.adivinharClasse('Declaração.pdf'), 'certificado');
+});
+test('arquivos: nome no ZIP nao sai da pasta nem se repete', () => {
+  const titulos = { a: '../../fora', b: 'Nota', c: 'nota.pdf' };
+  const n = A.nomearNoPacote(Object.entries(titulos).map(([i, titulo]) => arq(i, { titulo })));
+  assert.deepEqual(n, ['Outro/fora.pdf', 'Outro/Nota.pdf', 'Outro/nota (2).pdf']);
+});
+test('arquivos: a lista para o Excel nao vira formula', () => {
+  const lista = A.montarLista([arq('a', { titulo: '=1+1', nota: 'diz "oi"' })], () => '');
+  assert.match(lista, /"'=1\+1";.*"diz ""oi"""/);
+});
+test('arquivos: o ZIP vai e volta, sem repetir o que ja existe', async () => {
+  const zip = await A.montarPacote(TRES, () => 'Cálculo II'), r = await A.lerPacote(zip);
+  assert.deepEqual(r.itens.map(A.limparArquivo), TRES.map(A.limparArquivo));
+  assert.equal(await r.itens[1].blob.text(), 'b'); assert.equal(r.ruins, 0);
+  const de = await A.lerPacote(zip, new Set(['arquivo-a'])); assert.equal(de.itens.length, 2);
+  assert.equal(de.repetidos, 1); assert.equal(await A.lerPacote(new Blob(['oi'])), null);
+  assert.equal(await A.lerPacote(await criarZip([['a', 'b']])), null);
+  assert.equal(await A.lerPacote(zip.slice(0, zip.size - 30)), null);
+});
+test('zip: le item comprimido e recusa item estragado', async () => {
+  const texto = 'grade '.repeat(500), cru = deflateRawSync(texto);
+  const z = Buffer.from(await (await criarZip([['a', cru]])).arrayBuffer());
+  const indice = z.length - 22 - 47; // troca o metodo, o tamanho e o codigo de conferencia no indice
+  z.writeUInt16LE(8, indice + 10); z.writeUInt32LE(crc32(Buffer.from(texto)), indice + 16);
+  z.writeUInt32LE(texto.length, indice + 24);
+  assert.equal(new TextDecoder().decode(await (await lerZip(new Blob([z]))).get('a')()), texto);
+  z.writeUInt32LE(texto.length - 1, indice + 24);
+  await assert.rejects((await lerZip(new Blob([z]))).get('a')());
 });

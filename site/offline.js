@@ -1,7 +1,7 @@
 // Uso sem internet: arquivo unico para o computador, site guardado no celular e copia do progresso em JSON.
 // As funcoes de montar e ler nao mexem na pagina, para os testes usarem as mesmas.
-export const MODULOS = ['logica.js', 'conta.js', 'offline.js', 'textos.js', 'relatorio.js', 'planilha.js',
-  'app.js'];
+export const MODULOS = ['logica.js', 'conta.js', 'offline.js', 'textos.js', 'relatorio.js', 'zip.js', 'arquivos.js',
+  'atividades.js', 'planilha.js', 'app.js'];
 const TIPO_COPIA = 'copia-grade-uemg';
 // O arquivo baixado nao pode se conectar a nada: quem confere o codigo ve aqui a garantia
 const TRAVA = 'default-src \'none\'; script-src \'unsafe-inline\' data:; style-src \'unsafe-inline\'; '
@@ -77,7 +77,8 @@ export async function instalar() {
 
 // ---------- janela ----------
 const COPIA = `<section><h3>Cópia do seu progresso</h3>
-  <p class="suave">Um arquivo pequeno com tudo que você marcou, para guardar ou levar para outro aparelho.</p>
+  <p class="suave">Um arquivo pequeno com tudo que você marcou, para guardar ou levar para outro aparelho.
+    Os arquivos vão à parte, no ZIP da aba Arquivos.</p>
   <div class="botoes"><button class="btn" data-acao="baixarcopia">Baixar cópia</button>
     <label class="btn arquivo">Abrir cópia
       <input type="file" id="abrir-copia" accept=".json,application/json"></label></div>
