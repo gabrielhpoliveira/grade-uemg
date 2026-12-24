@@ -4,6 +4,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import * as L from '../site/logica.js';
 import * as O from '../site/offline.js';
 import * as R from '../site/relatorio.js';
+import * as P from '../site/planilha.js';
 import * as A from '../site/arquivos.js';
 import * as T from '../site/atividades.js';
 import { crc32, criarZip, lerZip } from '../site/zip.js';
@@ -341,6 +342,91 @@ test('comparar: repetir nunca parece mais rapido que passar', () => {
       assert.ok(r.atraso >= 0, `${id}: ${r.atraso}`);
     }
   }
+});
+
+// ---------- planilha e relatorio do que falta ----------
+const progresso = {
+  st: { 1: 'feita', 2: 'cursando' },
+  atividades: [{
+    id: 'a', tipo: 'e6', nome: '=1+1 & <b>"x"</b>', horas: 7.5, data: '2026-03-31', link: 'https://a.com/?x=1&y=2',
+  }],
+};
+const baixada = p => P.criarPlanilha(cur, ix, tab, p, '22/12/2026');
+test('planilha: o que foi baixado volta igual', async () => {
+  const r = await P.lerPlanilha(await baixada(progresso), ix, tab);
+  assert.deepEqual(r.avisos, []); assert.equal(r.materias.size, cur.disciplinas.length);
+  assert.deepEqual(Object.fromEntries([...r.materias].filter(([, s]) => s)), { 1: 'feita', 2: 'cursando' });
+  const { id: _, ...a } = progresso.atividades[0];
+  assert.deepEqual(r.atividades, [{ linha: 2, ...a }]);
+  assert.deepEqual((await P.lerPlanilha(await baixada({ st: {}, atividades: [] }), ix, tab)).atividades, []);
+});
+test('planilha: todo tipo de atividade tem um nome so dele', async () => {
+  const atividades = tab.tipos.map(t => ({ id: t.id, tipo: t.id, nome: 'x', horas: 1, data: '', link: '' }));
+  const r = await P.lerPlanilha(await baixada({ st: {}, atividades }), ix, tab);
+  assert.deepEqual(r.atividades.map(a => a.tipo), tab.tipos.map(t => t.id));
+});
+// Uma planilha como os programas salvam: textos em outro arquivo e colunas em outra ordem
+const comoExcel = linhas => {
+  const textos = [...new Set(linhas.flat().filter(v => typeof v === 'string'))];
+  const cel = (v, i, n) => v === null ? '' : `<c r="${'ABCDEF'[i]}${n}"${typeof v === 'string'
+    ? ` t="s"><v>${textos.indexOf(v)}` : `><v>${v}`}</v></c>`;
+  return criarZip(Object.entries({
+    'xl/workbook.xml': '<workbook><sheets><sheet r:id="rId7" sheetId="1" name="Minha"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Target="/xl/worksheets/a.xml" Id="rId7"/>'
+      + '</Relationships>',
+    'xl/sharedStrings.xml': `<sst>${textos.map(t =>
+      `<si><r><t>${t.slice(0, 2)}</t></r><r><t>${t.slice(2)}</t></r></si>`).join('')}</sst>`,
+    'xl/worksheets/a.xml': `<worksheet><sheetData>${linhas.map((l, n) => `<row r="${n + 1}">${l
+      .map((v, i) => cel(v, i, n + 1)).join('')}</row>`).join('')}</sheetData></worksheet>`,
+  }));
+};
+test('planilha: aceita outra ordem de colunas e so o nome da materia', async () => {
+  const linhas = [['Situação', 'Matéria'], ['FEITA', 'calculo i'], [null, 'Química']];
+  const r = await P.lerPlanilha(await comoExcel(linhas), ix, tab);
+  assert.equal(r.materias.get(2), 'feita'); assert.equal(r.materias.size, 2);
+  assert.equal(r.atividades, null); assert.deepEqual(r.avisos, []);
+});
+test('planilha: linha errada avisa e nao entra', async () => {
+  const r = await P.lerPlanilha(await comoExcel([['Código', 'Matéria', 'Situação'], [1, 'Cálculo I', 'Feita'],
+    [2, 'Cálculo I', 'talvez'], [999, 'Culinária', 'Feita'], [9, 'Cálculo II', 'Cursando']]), ix, tab);
+  assert.deepEqual([...r.materias], [[9, 'cursando']]); assert.equal(r.avisos.length, 3);
+  assert.match(r.avisos[0], /linha 2/);
+});
+test('planilha: data em texto, em numero e invalida', async () => {
+  const tipo = 'Ensino: Monitoria', l = d => ['x', tipo, 2, d];
+  const linhas = [['Atividade', 'Tipo', 'Horas', 'Data'], l('5/3/2026'), l(46112), l('31/02/2026')];
+  const r = await P.lerPlanilha(await comoExcel(linhas), ix, tab);
+  assert.deepEqual(r.atividades.map(a => a.data), ['2026-03-05', '2026-03-31', '']); assert.equal(r.avisos.length, 1);
+});
+test('planilha: arquivo que nao serve nao vira progresso', async () => {
+  assert.equal(await P.lerPlanilha(await comoExcel([['a', 'b'], ['c', 'd']]), ix, tab), null);
+  await assert.rejects(P.lerPlanilha(new TextEncoder().encode('oi'), ix, tab));
+  await assert.rejects(P.lerPlanilha(new Uint8Array(0), ix, tab));
+});
+test('relatorio do que falta: mostra as tabelas e nao quebra vazio', () => {
+  const base = { curso: 'X', data: '22/12/2026', turno: 'noite', resumo: ['a'], cursando: [], materias: [],
+    horas: [['Extensão', '0 h', '405 h', '405 h']], atividades: [] };
+  const vazio = R.montarFalta(base);
+  assert.match(vazio, /Nenhuma\./); assert.doesNotMatch(vazio, /undefined|Atividades registradas/);
+  const materias = [['2º', 'Cálculo II', 4, 'Falta Cálculo I']];
+  assert.match(R.montarFalta({ ...base, materias }), /<td>Cálculo II<\/td>/);
+});
+
+test('planilha: abrir nao apaga o que so existe no site', async () => {
+  const tipoDe = new Map(tab.tipos.map(t => [t.id, t])), limpa = a => T.limparAtividade(a, tipoDe, () => 'novo');
+  const base = { tipo: 'e6', nome: 'Curso', horas: 10, data: '2026-03-31', link: '' };
+  const doSite = [{ ...base, id: 'a', fora: true, situacao: 'validada', validadas: 0, arquivos: ['arquivo-a'] },
+    { ...base, id: 'b', data: '2026-05-01', fora: false, arquivos: ['arquivo-b'] }].map(limpa);
+  const r = await P.lerPlanilha(await baixada({ st: {}, atividades: doSite }), ix, tab);
+  assert.deepEqual(P.juntarAtividades(r.atividades, doSite).map(limpa), doSite);
+  // Fora de ordem, com horas mudadas e uma nova: cada uma continua com o seu certificado
+  const nova = { ...base, nome: 'Outra' }, mudadas = [nova, { ...r.atividades[1], horas: 20 }, r.atividades[0]];
+  const junto = P.juntarAtividades(mudadas, doSite).map(limpa);
+  assert.deepEqual(junto.map(a => [a.id, a.horas, a.arquivos?.[0]]),
+    [['novo', 10, undefined], ['b', 20, 'arquivo-b'], ['a', 10, 'arquivo-a']]);
+  // Mudar a data nao perde o certificado: vale o nome
+  assert.equal(P.juntarAtividades([{ ...base, data: '' }], doSite)[0].id, 'a');
+  assert.ok(P.temAnotacao(doSite[1])); assert.ok(!P.temAnotacao(limpa(nova)));
 });
 
 // ---------- arquivos no aparelho ----------
